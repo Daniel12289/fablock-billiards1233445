@@ -1,0 +1,3742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>FABLOCK POOL</title>
+<meta name="description" content="FABLOCK POOL - 8-ball pool. Play online, challenge players, invite friends and win ₦5,000.">
+<meta name="theme-color" content="#0b0620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FABLOCK POOL">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg-deep:#0b0620;
+    --bg-panel:#160b33;
+    --panel-border:#3a2a7a;
+    --neon-cyan:#28f0ff;
+    --neon-magenta:#ff2fd0;
+    --gold:#e9c46a;
+    --text:#e8e6ff;
+    --felt:#8a9094;
+    --felt-dark:#5c6266;
+    --felt-light:#a4aaae;
+    --rail:#c9a869;
+    --rail-edge:#7a5a2e;
+    --rail-light:#ecdcae;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;width:100%;overflow:hidden;
+    background-color:#0b1329;
+    background-image:
+      linear-gradient(135deg, rgba(255,255,255,.05) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.05) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.05) 75%),
+      radial-gradient(circle at 50% 0%, #16274d, #0b1329 70%);
+    background-size:46px 46px, 46px 46px, 100% 100%;
+    background-position:0 0, 23px 23px, 0 0;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    position:relative;
+  }
+  button{font-family:inherit;}
+
+  /* ---------- screen system: the app is 4 full-viewport states, only one
+     visible at a time; JS toggles the .active class between them ---------- */
+  .screen{
+    position:fixed; inset:0; display:none;
+    flex-direction:column; align-items:center;
+    overflow-y:auto; overflow-x:hidden;
+    padding:16px 3vw 24px;
+  }
+  .screen.active{ display:flex; }
+  .gear-btn{
+    width:40px;height:40px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(180deg,var(--bg-panel),#0f0726);
+    border:1px solid var(--panel-border); display:flex;align-items:center;justify-content:center;
+    font-size:18px; cursor:pointer; box-shadow:0 0 10px rgba(0,0,0,.4);
+  }
+  .gear-btn:hover{ filter:brightness(1.2); }
+
+  /* ================= SCREEN 1: MAIN MENU ================= */
+  .topbar{
+    width:100%; max-width:1200px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:linear-gradient(to right, #1d1248, #2a1b6d);
+    border:1px solid var(--panel-border); border-radius:16px;
+    padding:10px 16px; box-shadow:0 4px 18px rgba(0,0,0,.4);
+  }
+  .topbar-left{ display:flex; align-items:center; gap:10px; }
+  .topbar-info .name{ font-weight:700; font-size:14px; }
+  .topbar-stats{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .stat-pill{
+    display:flex; align-items:center; gap:5px;
+    background:rgba(0,0,0,.28); border:1px solid var(--panel-border); border-radius:20px;
+    padding:6px 12px; font-size:12.5px; font-weight:700; color:#fff;
+  }
+  .menu-title{
+    margin:22px 0 6px; font-size:26px; letter-spacing:3px;
+    color:var(--neon-cyan); text-shadow:0 0 10px rgba(40,240,255,.6);
+  }
+  .mode-grid{
+    flex:1; width:100%; max-width:900px;
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+    align-content:center; margin:18px 0;
+  }
+  .mode-card{
+    background:linear-gradient(160deg,var(--bg-panel),#0f0726);
+    border:2px solid var(--panel-border); border-radius:18px;
+    padding:26px 16px; text-align:center; cursor:pointer;
+    box-shadow:0 0 18px rgba(0,0,0,.35);
+    transition:transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .mode-card:hover{ transform:translateY(-3px); border-color:var(--neon-cyan); box-shadow:0 0 20px rgba(40,240,255,.35); }
+  .mode-icon{ font-size:34px; margin-bottom:10px; }
+  .mode-label{ font-weight:700; font-size:14.5px; }
+  .bottom-nav{
+    width:100%; max-width:1200px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:linear-gradient(180deg,var(--bg-panel),#0f0726);
+    border:1px solid var(--panel-border); border-radius:16px;
+    padding:10px 16px; flex-wrap:wrap;
+  }
+  .nav-item{
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    font-size:10.5px; opacity:.8; cursor:pointer; min-width:52px;
+  }
+  .nav-item span{ font-weight:600; }
+  .shop-btn{
+    background:linear-gradient(180deg,#ffd43b,#e0a412);
+    border:none; color:#3a2400; padding:10px 20px; border-radius:20px;
+    font-size:13px; font-weight:800; cursor:pointer;
+    box-shadow:0 0 14px rgba(255,212,59,.6);
+  }
+
+  /* ================= SCREEN 2: LOBBY ================= */
+  .lobby-header{
+    width:100%; max-width:1200px; display:flex; align-items:center; gap:14px; margin-bottom:22px;
+  }
+  .back-btn{
+    background:linear-gradient(180deg,var(--bg-panel),#0f0726);
+    border:1px solid var(--panel-border); color:var(--text);
+    border-radius:10px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .lobby-header h2{ margin:0; font-size:19px; color:var(--neon-cyan); }
+  .city-carousel{
+    flex:1; width:100%; max-width:1200px;
+    display:flex; gap:18px; overflow-x:auto; padding:8px 4px 20px; align-items:stretch;
+    scroll-snap-type:x proximity;
+  }
+  .city-card{
+    scroll-snap-align:start; flex:0 0 260px; min-height:320px;
+    border-radius:18px; padding:16px; cursor:pointer; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:flex-end; gap:8px;
+    border:2px solid var(--panel-border); box-shadow:0 8px 24px rgba(0,0,0,.5);
+    transition:transform .15s, border-color .15s;
+  }
+  .city-card:hover{ transform:translateY(-4px); border-color:var(--neon-cyan); }
+  .city-card .city-name{ font-weight:800; font-size:17px; text-shadow:0 2px 6px rgba(0,0,0,.7); }
+  .city-badges{ display:flex; flex-wrap:wrap; gap:6px; }
+  .badge{
+    font-size:11px; font-weight:700; padding:4px 10px; border-radius:14px;
+    background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.15);
+  }
+  .badge.reward{ background:linear-gradient(180deg,#ff3d81,#a3134f); border:none; box-shadow:0 0 10px rgba(255,61,129,.5); }
+  .badge.trophy{ background:linear-gradient(180deg,#ffd43b,#c98f0a); color:#3a2400; border:none; }
+  .badge.entry{ background:rgba(40,240,255,.15); border:1px solid rgba(40,240,255,.4); }
+
+  /* ================= SCREEN: CUES (QUEUES) ================= */
+  .cues-grid{
+    flex:1; width:100%; max-width:1200px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px;
+    padding:8px 4px 24px;
+  }
+  .cue-card{
+    border-radius:18px; padding:18px; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; gap:12px;
+    border:2px solid var(--panel-border); background:linear-gradient(160deg,var(--bg-panel),#0f0726);
+    box-shadow:0 8px 24px rgba(0,0,0,.5); transition:transform .15s, border-color .15s;
+  }
+  .cue-card:hover{ transform:translateY(-4px); border-color:var(--neon-cyan); }
+  .cue-card.equipped{ border-color:var(--gold); box-shadow:0 0 18px rgba(233,196,106,.5); }
+  .cue-visual{ width:100%; height:70px; border-radius:10px; transform:rotate(-6deg); box-shadow:0 4px 12px rgba(0,0,0,.4); }
+  .cue-card-name{ font-weight:800; font-size:15px; }
+  .cue-card-rarity{ font-size:11px; opacity:.75; font-weight:600; margin-top:2px; }
+  .cue-card-stats{ display:flex; flex-direction:column; gap:6px; }
+  .cue-card-stat-row{ display:flex; align-items:center; gap:6px; font-size:11px; }
+  .cue-card-stat-row .label{ width:38px; opacity:.75; flex-shrink:0; }
+  .cue-card-stat-bar{ flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .cue-card-stat-bar .fill{ height:100%; background:linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta)); box-shadow:0 0 4px rgba(40,240,255,.6); }
+  .cue-card-btn{
+    margin-top:auto; border:none; border-radius:12px; padding:9px; font-weight:800; font-size:12.5px; cursor:pointer;
+    background:linear-gradient(180deg,var(--neon-cyan),#0a8a99); color:#052226;
+  }
+  .cue-card.equipped .cue-card-btn{ background:linear-gradient(180deg,#ffd43b,#c98f0a); color:#3a2400; cursor:default; }
+
+  /* ================= SCREEN 3: MATCHMAKING ================= */
+  #screenMatch{ justify-content:center; align-items:center; }
+  .match-spinner{ display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .spinner{
+    width:56px; height:56px; border-radius:50%;
+    border:5px solid rgba(40,240,255,.2); border-top-color:var(--neon-cyan);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .match-text{ font-size:14px; font-weight:600; opacity:.85; letter-spacing:.5px; }
+  .vs-banner{
+    display:flex; align-items:center; justify-content:center; gap:26px;
+    background:linear-gradient(160deg,var(--bg-panel),#0f0726);
+    border:1px solid var(--panel-border); border-radius:20px;
+    padding:26px 34px; box-shadow:0 10px 40px rgba(0,0,0,.6);
+  }
+  .vs-card{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .vs-name{ font-weight:700; font-size:14px; }
+  .vs-mid{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .vs-label{ font-size:20px; font-weight:900; color:var(--neon-magenta); text-shadow:0 0 10px rgba(255,47,208,.6); }
+  .vs-coin{
+    background:linear-gradient(180deg,#ff3d81,#a3134f); border-radius:16px; padding:6px 14px;
+    font-weight:800; font-size:13px; box-shadow:0 0 14px rgba(255,61,129,.6);
+  }
+  .go-banner{
+    position:fixed; top:44%; left:50%; transform:translate(-50%,-50%) scale(0.8);
+    font-size:32px; font-weight:900; letter-spacing:2px; color:var(--gold);
+    text-shadow:0 0 18px rgba(233,196,106,.8); opacity:0; transition:opacity .25s, transform .25s;
+    pointer-events:none;
+  }
+  .go-banner.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+
+  /* ================= SCREEN 4: GAMEPLAY ================= */
+  #screenGame{ justify-content:flex-start; }
+  .game-inner{ width:100%; max-width:1500px; display:flex; flex-direction:column; align-items:center; }
+  .turn-banner{
+    position:fixed; top:18%; left:50%; transform:translate(-50%,-14px);
+    background:linear-gradient(180deg,var(--bg-panel),#0f0726);
+    border:1px solid var(--neon-cyan); border-radius:14px;
+    padding:10px 22px; font-weight:700; font-size:14px; color:var(--neon-cyan);
+    box-shadow:0 0 18px rgba(40,240,255,.4);
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+    z-index:30;
+  }
+  .turn-banner.show{ opacity:1; transform:translate(-50%,0); }
+  .hud{
+    display:flex;justify-content:space-between;align-items:center;
+    background:linear-gradient(to right, #1d1248, #2a1b6d);
+    border:1px solid var(--panel-border);
+    border-radius:0 0 20px 20px;
+    padding:10px 18px;
+    margin-bottom:10px;
+    width:100%; max-width:1100px;
+    box-shadow:0 0 18px rgba(255,47,208,.15) inset, 0 4px 18px rgba(0,0,0,.4);
+    gap:12px;flex-wrap:wrap;
+  }
+  .rating{
+    font-size:10.5px; font-weight:700; color:var(--neon-cyan); opacity:.85;
+    background:rgba(40,240,255,.1); border-radius:8px; padding:0 6px; display:inline-block; width:fit-content;
+  }
+  .player{
+    display:flex;align-items:center;gap:10px;min-width:190px;
+  }
+  .avatar-wrap{ position:relative; width:46px; height:46px; flex-shrink:0; filter:drop-shadow(0 0 6px rgba(40,240,255,.35)); }
+  .avatar-wrap.small{ width:38px; height:38px; }
+  .avatar{
+    width:46px;height:46px;border-radius:50%;
+    background:linear-gradient(160deg,#2a1a55,#160b33);
+    border:3px solid var(--p-ring, var(--neon-magenta));
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:0 0 10px rgba(0,0,0,.4);
+  }
+  .avatar-wrap.small .avatar{ width:38px; height:38px; font-size:18px; }
+  #p1box .avatar{ --p-ring: var(--neon-magenta); }
+  #p2box .avatar{ --p-ring: var(--neon-cyan); }
+  .flag-badge{
+    position:absolute; bottom:-2px; right:-2px;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--bg-panel); border:1px solid var(--panel-border);
+    display:flex;align-items:center;justify-content:center;font-size:10px;
+  }
+  #p2box{ flex-direction:row-reverse; }
+  #p2box .gear-btn{ margin-left:4px; }
+  .player-info{ display:flex; flex-direction:column; gap:1px; }
+  #p2box .player-info{ align-items:flex-end; }
+  .player .name{font-weight:600;font-size:14px;}
+  .player .group{font-size:11px;opacity:.75;}
+  .player .coins{font-size:11.5px;color:var(--gold);font-weight:600;}
+  .score-center{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .score-row{ display:flex; align-items:center; gap:0; background:rgba(0,0,0,.25); border-radius:20px; overflow:hidden; border:1px solid var(--panel-border); }
+  .score-num{
+    font-size:16px; font-weight:800; color:#fff; min-width:34px; text-align:center;
+    padding:6px 12px;
+  }
+  #p1score{ background:linear-gradient(180deg,#2c6fe0,#1a4a9e); box-shadow:0 0 10px rgba(44,111,224,.6) inset; }
+  #p2score{ background:linear-gradient(180deg,#e0362c,#a31e17); box-shadow:0 0 10px rgba(224,54,44,.6) inset; }
+  .pot-badge{
+    display:flex;align-items:center;gap:6px;justify-content:center;
+    font-size:13px;font-weight:800;color:#fff;
+    background:linear-gradient(180deg,#ff3d81,#a3134f);
+    padding:6px 14px; border-radius:20px;
+    box-shadow:0 0 14px rgba(255,61,129,.65), 0 0 12px rgba(255,61,129,.35) inset;
+  }
+  .pot-badge .dice{ filter:drop-shadow(0 0 4px rgba(255,220,120,.9)); font-size:15px; }
+  .balls-left{display:flex;gap:4px;flex-wrap:wrap;max-width:170px;}
+  #p2box .balls-left{ justify-content:flex-end; }
+  .mini-ball{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.4);}
+  .center-status{
+    text-align:center;font-size:13.5px;font-weight:600;
+    color:var(--gold);
+    min-width:180px;
+  }
+  #restartBtn{
+    background:linear-gradient(180deg,var(--neon-magenta),#a3157e);
+    border:none;color:#fff;padding:7px 14px;border-radius:8px;
+    font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.5px;
+    box-shadow:0 0 10px rgba(255,47,208,.6);
+  }
+  #restartBtn:hover{filter:brightness(1.15);}
+  .table-row{
+    display:flex; gap:14px; align-items:stretch; justify-content:center;
+    width:100%; flex-wrap:wrap;
+  }
+  .cue-rack{
+    /* positioned outside table-shell's own border (same technique as the
+       power slider / shoot button / spin widget on the right), so it never
+       consumes layout width in .table-row — that's what keeps the canvas
+       itself centered in the viewport regardless of the rack's presence */
+    position:absolute; left:-102px; top:0; bottom:0; width:88px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    background:linear-gradient(180deg,var(--bg-panel),#0f0726);
+    border:1px solid var(--panel-border); border-radius:14px;
+    padding:12px 10px;
+    box-shadow:0 0 18px rgba(0,0,0,.35), 0 0 16px rgba(40,240,255,.25);
+  }
+  .rack-title{ font-size:10.5px; letter-spacing:1px; opacity:.7; font-weight:700; }
+  .rack-cue-preview{
+    position:relative; width:22px; flex:1; min-height:140px; border-radius:11px; overflow:hidden;
+    box-shadow:0 0 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .rack-cue-preview{ transform:rotate(-18deg); }
+  .rack-cue-bar{ position:absolute; inset:0; }
+  .rack-cue-ring{ position:absolute; left:0; right:0; height:4px; }
+  .rack-cue-name{ font-size:9.5px; text-align:center; opacity:.85; max-width:80px; line-height:1.25; }
+  .rack-stats{ width:100%; display:flex; flex-direction:column; gap:5px; }
+  .rack-stat-row{ display:flex; align-items:center; gap:4px; font-size:9px; }
+  .rack-stat-row .label{ width:14px; opacity:.75; flex-shrink:0; }
+  .rack-stat-bar{ flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .rack-stat-bar .fill{ height:100%; background:linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta)); box-shadow:0 0 4px rgba(40,240,255,.6); }
+  .rack-thumbs{ display:flex; flex-direction:column; gap:6px; width:100%; margin-top:2px; }
+  .rack-thumb{
+    height:30px; border-radius:8px; cursor:pointer; border:2px solid transparent;
+    position:relative; overflow:hidden; transition:border-color .15s, transform .15s;
+    transform:rotate(-18deg);
+  }
+  .rack-thumb:hover{ transform:rotate(-18deg) translateY(-1px); }
+  .rack-thumb.selected{ border-color:var(--neon-cyan); box-shadow:0 0 8px rgba(40,240,255,.5); }
+  .table-shell{
+    position:relative;
+    border-radius:14px;
+    padding:8px;
+    background:var(--rail-edge);
+    box-shadow:0 0 0 2px rgba(233,196,106,.35), 0 10px 40px rgba(0,0,0,.6);
+    width:85vw; max-width:1180px;
+  }
+  canvas{
+    display:block;
+    border-radius:8px;
+    background:linear-gradient(160deg,var(--rail-light),var(--rail) 55%,var(--rail-edge));
+    cursor:crosshair;
+    width:100%;
+    height:auto;
+  }
+  .power-wrap{
+    position:absolute;
+    right:-34px;top:40px;bottom:60px;
+    width:26px;
+    /* the true force gradient lives on the track itself (green = low,
+       red = full power); #powerFill is a dark mask on top of it that
+       shrinks from the top as power increases, revealing color only up to
+       the current level — so the bar always reads "how much", not just
+       "which color the whole thing happens to be right now" */
+    background-image:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.35) 0 1px, transparent 1px 7px),
+      linear-gradient(0deg, #2ecc71 0%, #f1c40f 55%, #e74c3c 100%);
+    border-radius:8px;
+    border:2px solid #d8d8d8;
+    box-shadow:0 0 10px rgba(0,0,0,.5);
+    cursor:ns-resize;
+    touch-action:none; /* the drag is ours; don't let the browser scroll/zoom on it */
+  }
+  /* invisible grab zone: the bar reads as 26px wide but is ~48px to grab,
+     since a 26px target is far too thin for a thumb. It only widens away
+     from the table (8px in, 14px out) so it can never swallow an aim drag
+     that belongs to the canvas. */
+  .power-wrap::after{
+    content:'';
+    position:absolute; top:0; bottom:0; left:-8px; right:-14px;
+  }
+  .power-wrap:focus-visible{
+    outline:2px solid var(--neon-cyan);
+    outline-offset:3px;
+  }
+  #powerFill{
+    position:absolute;top:0;left:0;right:0;height:100%;
+    background:#0d0a1c;
+    border-radius:7px 7px 0 0;
+  }
+  .power-arrow{
+    position:absolute; left:50%; bottom:0%;
+    width:34px; height:14px;
+    transform:translate(-50%, 50%);
+    background:linear-gradient(180deg,#ffffff,#c7cbd3 55%,#9aa0aa);
+    border:2px solid rgba(0,0,0,.4);
+    border-radius:7px;
+    box-shadow:0 2px 6px rgba(0,0,0,.6), 0 0 8px rgba(255,255,255,.35);
+    pointer-events:none;
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .power-arrow::before{
+    content:'';
+    position:absolute; left:50%; top:50%; width:16px; height:2px;
+    background:rgba(0,0,0,.4);
+    transform:translate(-50%,-50%);
+    box-shadow:0 -4px 0 rgba(0,0,0,.4), 0 4px 0 rgba(0,0,0,.4);
+  }
+  /* grabbed: the thumb swells so it stays readable under a fingertip */
+  .power-wrap.dragging .power-arrow{
+    transform:translate(-50%,50%) scale(1.18);
+    box-shadow:0 2px 10px rgba(0,0,0,.7), 0 0 14px rgba(255,255,255,.85);
+  }
+  .power-wrap.max .power-arrow{
+    border-color:#e74c3c;
+    animation:powerPulse .5s ease-in-out infinite alternate;
+  }
+  @keyframes powerPulse{
+    from{ box-shadow:0 2px 8px rgba(0,0,0,.6), 0 0 10px rgba(231,76,60,.75); }
+    to{ box-shadow:0 2px 8px rgba(0,0,0,.6), 0 0 22px rgba(231,76,60,1); }
+  }
+  /* live force readout, parked above the track so it never covers the felt
+     and never runs off the right edge of the viewport */
+  .power-label{
+    position:absolute; left:50%; top:-27px;
+    transform:translateX(-50%);
+    font-size:11px; font-weight:800; letter-spacing:.5px;
+    color:#fff; white-space:nowrap;
+    background:rgba(8,6,16,.88);
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    padding:3px 7px;
+    opacity:0; transition:opacity .15s;
+    pointer-events:none;
+  }
+  .power-wrap.charged .power-label,
+  .power-wrap.dragging .power-label{ opacity:1; }
+  .power-wrap.max .power-label{ color:#ff7d6e; border-color:#e74c3c; }
+  .shoot-btn{
+    position:absolute; right:-44px; bottom:20px;
+    width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffffff, #cfd3da 75%);
+    border:2px solid rgba(0,0,0,.25);
+    cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.5);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .shoot-btn span{
+    width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ff8a7a, #c8281a);
+  }
+  .shoot-btn:hover{ filter:brightness(1.05); }
+  .shoot-btn:active{ transform:scale(0.94); }
+  .shoot-btn:disabled{ opacity:.4; cursor:default; }
+  .spin-wrap{
+    position:absolute; right:-44px; bottom:-42px;
+    width:46px;height:46px;
+    cursor:pointer;
+  }
+  .spin-ball{
+    position:relative; width:100%; height:100%; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffffff, #d7dae0 70%, #a9adb6 100%);
+    border:2px solid rgba(0,0,0,.3);
+    box-shadow:0 0 10px rgba(40,240,255,.4), 0 3px 8px rgba(0,0,0,.5);
+    overflow:hidden;
+  }
+  .spin-cross{
+    position:absolute; inset:0;
+    background:
+      linear-gradient(to right, transparent 48%, rgba(0,0,0,.15) 48%, rgba(0,0,0,.15) 52%, transparent 52%),
+      linear-gradient(to bottom, transparent 48%, rgba(0,0,0,.15) 48%, rgba(0,0,0,.15) 52%, transparent 52%);
+  }
+  .spin-dot{
+    position:absolute; width:10px;height:10px;border-radius:50%;
+    background:#e0362c;
+    box-shadow:0 0 6px rgba(224,54,44,.85);
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .footer-msg{
+    text-align:center;margin-top:12px;font-size:12.5px;opacity:.7;
+  }
+  .overlay{
+    position:fixed;inset:0;background:rgba(5,2,15,.82);
+    display:none;align-items:center;justify-content:center;flex-direction:column;
+    z-index:40;gap:14px;
+  }
+  .overlay.show{display:flex;}
+  .overlay h2{
+    font-size:30px;color:var(--gold);text-shadow:0 0 14px rgba(233,196,106,.7);
+    margin:0;
+  }
+  @media (max-width:640px){
+    .cue-rack{ width:64px; left:-78px; padding:8px 6px; }
+    .mode-grid{ grid-template-columns:1fr; }
+    .table-shell{ width:90vw; }
+  }
+
+  /* =====================================================================
+     LANDSCAPE GAMEPLAY LAYOUT — the gameplay screen is one full-viewport
+     flex column: compact HUD on top, then a single row (cue rack | table |
+     power + shoot + spin). Nothing scrolls; the table is sized by JS
+     (fitTable) to the largest 1000:520 box that fits the middle cell.
+     ===================================================================== */
+  #screenGame{ padding:0; overflow:hidden; justify-content:flex-start; align-items:stretch; }
+  #screenGame .game-inner{
+    width:100%; max-width:none; height:100%; display:flex; flex-direction:column; align-items:stretch;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #screenGame .hud{
+    max-width:none; width:100%; margin:0; flex:0 0 auto; flex-wrap:nowrap; gap:8px;
+    border-radius:0 0 14px 14px; padding:4px 12px;
+  }
+  #screenGame .player{ min-width:0; gap:8px; flex:1 1 0; }
+  #screenGame .avatar-wrap{ width:36px; height:36px; }
+  #screenGame .avatar{ width:36px; height:36px; font-size:17px; border-width:2px; }
+  #screenGame .flag-badge{ width:15px; height:15px; font-size:9px; }
+  #screenGame .player .rating, #screenGame .player .coins{ display:none; }
+  #screenGame .player .name{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:24vw; }
+  #screenGame .player .group{ font-size:10px; }
+  #screenGame .balls-left{ max-width:150px; gap:3px; }
+  #screenGame .mini-ball{ width:12px; height:12px; }
+  #screenGame .score-center{ flex:0 0 auto; max-width:38vw; gap:2px; }
+  #screenGame .score-num{ font-size:14px; padding:3px 10px; }
+  #screenGame .pot-badge{ padding:3px 12px; font-size:12px; }
+  #screenGame .center-status{
+    min-width:0; font-size:11.5px; line-height:1.2;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  #restartBtn{ display:none; }
+
+  .stage{ flex:1 1 0; min-height:0; display:flex; align-items:stretch; justify-content:center; gap:8px; padding:6px 8px; }
+  .table-area{ flex:1 1 0; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; }
+  .table-shell{ width:auto; max-width:none; flex:0 0 auto; padding:6px; }
+
+  .cue-rack{
+    position:static; flex:0 0 68px; width:68px; height:auto; padding:8px 6px; gap:6px; overflow:hidden;
+  }
+  .rack-cue-preview{ min-height:50px; }
+  .controls-col{
+    flex:0 0 56px; width:56px; display:flex; flex-direction:column; align-items:center; gap:10px;
+    padding-top:28px; min-height:0;
+  }
+  .power-wrap{ position:relative; right:auto; top:auto; bottom:auto; width:28px; flex:1 1 0; min-height:60px; }
+  .shoot-btn{ position:static; right:auto; bottom:auto; width:44px; height:44px; flex:0 0 auto; }
+  .spin-wrap{ position:relative; right:auto; bottom:auto; width:44px; height:44px; flex:0 0 auto; }
+
+  .bih-bar{
+    display:none; position:absolute; left:50%; bottom:12px; transform:translateX(-50%);
+    background:rgba(8,6,16,.88); border:1px solid var(--neon-cyan); border-radius:12px;
+    padding:6px 12px; white-space:nowrap; z-index:5; text-align:center;
+  }
+  .bih-bar span{ color:var(--neon-cyan); font-size:12px; font-weight:600; }
+  .bih-bar button{
+    margin-left:10px; background:linear-gradient(180deg,var(--neon-cyan),#1382a8); border:none; color:#04222b;
+    padding:5px 14px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;
+  }
+  #aimHint{ display:none !important; }
+
+  .ov-btn{
+    background:linear-gradient(180deg,var(--neon-magenta),#a3157e); border:none; color:#fff;
+    padding:10px 22px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer;
+    box-shadow:0 0 12px rgba(255,47,208,.55);
+  }
+  .ov-btn.alt{ background:linear-gradient(180deg,var(--bg-panel),#0f0726); border:1px solid var(--panel-border); box-shadow:none; }
+  .ov-btn:disabled{ opacity:.5; cursor:default; }
+  .ov-row{ display:flex; gap:12px; }
+
+  .rotate-hint{
+    display:none; position:absolute; inset:0; z-index:60; background:#0b0620;
+    flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    text-align:center; font-weight:700; color:var(--neon-cyan); padding:24px;
+  }
+  .rotate-hint .ph{ font-size:56px; animation:rotPhone 1.8s ease-in-out infinite; }
+  @keyframes rotPhone{ 0%,30%{ transform:rotate(0); } 70%,100%{ transform:rotate(-90deg); } }
+  @media (orientation:portrait) and (max-width:900px){
+    #screenGame.active .rotate-hint{ display:flex; }
+  }
+
+  /* short landscape screens (phones): trim everything that isn't the table */
+  @media (max-height:430px){
+    #screenGame .hud{ padding:2px 10px; }
+    #screenGame .avatar-wrap, #screenGame .avatar{ width:30px; height:30px; }
+    #screenGame .avatar{ font-size:14px; }
+    .stage{ padding:4px 6px; gap:6px; }
+    .cue-rack{ flex-basis:50px; width:50px; padding:6px 4px; }
+    .cue-rack .rack-title, .cue-rack .rack-stats, .cue-rack .rack-cue-name{ display:none; }
+    .rack-thumb{ height:22px; }
+    .controls-col{ flex-basis:46px; width:46px; gap:6px; padding-top:24px; }
+    .shoot-btn, .spin-wrap{ width:36px; height:36px; }
+    .table-shell{ padding:4px; }
+  }
+
+  /* =====================================================================
+     FABLOCK POOL shell — every page is landscape, fits the viewport and
+     never scrolls the page itself (lists scroll inside their own box).
+     ===================================================================== */
+  :root{ --gap:clamp(5px,1.8vh,14px); }
+  body{ font-size:clamp(11px,2.7vh,15px); -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  input{ user-select:text; -webkit-user-select:text; }
+  .screen{
+    padding:max(env(safe-area-inset-top),var(--gap)) max(env(safe-area-inset-right),calc(var(--gap) + 6px))
+            max(env(safe-area-inset-bottom),var(--gap)) max(env(safe-area-inset-left),calc(var(--gap) + 6px));
+    gap:var(--gap); overflow:hidden; align-items:stretch; justify-content:flex-start;
+  }
+  .hint{ font-size:.85em; opacity:.7; }
+  .panel{ background:linear-gradient(160deg,var(--bg-panel),#0f0726); border:1px solid var(--panel-border); border-radius:16px; padding:var(--gap); }
+  .text-in{
+    width:100%; background:rgba(0,0,0,.35); border:1px solid var(--panel-border); color:#fff; border-radius:10px;
+    padding:clamp(6px,1.7vh,11px) 12px; font-size:clamp(13px,3vh,16px); outline:none; font-family:inherit;
+  }
+  .text-in:focus{ border-color:var(--neon-cyan); box-shadow:0 0 0 2px rgba(40,240,255,.25); }
+  .ov-btn.small{ padding:clamp(5px,1.4vh,8px) clamp(10px,2vw,16px); font-size:.9em; }
+  .back-btn{ padding:clamp(5px,1.4vh,8px) clamp(10px,1.6vw,14px); white-space:nowrap; }
+  .sub-header{ display:flex; align-items:center; gap:clamp(8px,1.6vw,14px); flex:0 0 auto; flex-wrap:nowrap; }
+  .sub-header h2{ margin:0; font-size:clamp(14px,3.6vh,20px); color:var(--neon-cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .count-pill{ background:var(--neon-magenta); color:#fff; font-weight:800; border-radius:12px; padding:1px 9px; font-size:.85em; }
+  .chips{ display:flex; gap:6px; }
+  .chip{
+    border:1px solid var(--panel-border); background:rgba(0,0,0,.3); color:var(--text); border-radius:14px;
+    padding:3px 12px; font-weight:700; cursor:pointer; font-size:.9em;
+  }
+  .chip.on{ background:linear-gradient(180deg,var(--neon-cyan),#0a8a99); color:#052226; border-color:transparent; }
+
+  /* ---------- splash (welcome loading) ---------- */
+  #screenSplash{
+    align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 30% 40%, #2a1b6d 0%, #0b0620 65%);
+  }
+  .splash-inner{ display:flex; align-items:center; gap:clamp(16px,5vw,56px); }
+  .splash-logo{ width:clamp(90px,50vh,280px); height:clamp(90px,50vh,280px); flex:0 0 auto;
+    filter:drop-shadow(0 0 22px rgba(40,240,255,.55)); animation:fpFloat 3s ease-in-out infinite; }
+  @keyframes fpFloat{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-8px) } }
+  .splash-text{ display:flex; flex-direction:column; gap:clamp(6px,1.8vh,12px); align-items:flex-start; }
+  .brand{
+    margin:0; font-size:clamp(24px,10vh,60px); letter-spacing:.12em; line-height:1; font-weight:900;
+    background:linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta)); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:none; filter:drop-shadow(0 0 12px rgba(40,240,255,.35));
+  }
+  .brand-sub{ letter-spacing:.3em; font-size:.8em; opacity:.75; font-weight:700; }
+  .load-bar{ width:min(44vw,380px); height:clamp(6px,1.6vh,10px); border-radius:8px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .load-fill{ height:100%; width:0; background:linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta)); transition:width .45s ease; box-shadow:0 0 10px rgba(40,240,255,.7); }
+  .load-msg{ font-size:.9em; opacity:.8; min-height:1.2em; }
+  .start-btn{ animation:fpPulse 1.4s ease-in-out infinite; padding:clamp(8px,2.2vh,14px) clamp(20px,4vw,40px); font-size:1.05em; }
+  @keyframes fpPulse{ 0%,100%{ box-shadow:0 0 10px rgba(255,47,208,.5) } 50%{ box-shadow:0 0 24px rgba(255,47,208,.95) } }
+
+  /* ---------- setup (language + nickname) ---------- */
+  #screenSetup{ justify-content:center; align-items:center; }
+  .setup-panel{ width:min(100%,820px); display:flex; flex-direction:column; gap:var(--gap); max-height:100%; }
+  .setup-cols{ display:grid; grid-template-columns:1.25fr 1fr; gap:calc(var(--gap)*1.6); min-height:0; }
+  .setup-col{ display:flex; flex-direction:column; gap:calc(var(--gap)*.8); min-height:0; }
+  .setup-col h2{ margin:0; font-size:clamp(13px,3.3vh,18px); color:var(--neon-cyan); }
+  .lang-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .lang-chip{
+    border:2px solid var(--panel-border); background:rgba(0,0,0,.3); color:var(--text); border-radius:12px; cursor:pointer;
+    padding:clamp(6px,2vh,12px) 4px; font-weight:700; font-size:.95em;
+  }
+  .lang-chip.on{ border-color:var(--neon-cyan); background:rgba(40,240,255,.14); box-shadow:0 0 12px rgba(40,240,255,.35); }
+
+  /* ---------- main menu ---------- */
+  #screenMenu .topbar{ max-width:none; width:100%; flex:0 0 auto; padding:clamp(4px,1.2vh,9px) 12px; border-radius:14px; }
+  .tb-left{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .tb-logo{ width:clamp(26px,7vh,42px); height:clamp(26px,7vh,42px); flex:0 0 auto; }
+  .tb-brand{ font-weight:900; letter-spacing:.14em; font-size:.95em;
+    background:linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tb-name{ font-size:.85em; opacity:.85; max-width:30vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tb-right{ display:flex; align-items:center; gap:8px; }
+  .gear-btn{ width:clamp(30px,7.5vh,40px); height:clamp(30px,7.5vh,40px); }
+  .stat-pill{ padding:clamp(3px,.9vh,6px) 12px; }
+  .mode-grid{
+    flex:1 1 0; min-height:0; max-width:none; width:100%; margin:0;
+    display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr); gap:var(--gap); align-content:stretch;
+  }
+  .mode-card{
+    padding:4px; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(2px,1vh,8px);
+    border-radius:clamp(12px,2.5vh,18px);
+  }
+  .mode-icon{ font-size:clamp(22px,9vh,48px); margin:0; line-height:1; }
+  .mode-label{ font-size:clamp(11px,2.9vh,16px); text-align:center; line-height:1.15; padding:0 4px; }
+  .mode-sub{ font-size:.75em; opacity:.75; }
+  .mode-card.promo{
+    border-color:var(--gold); background:linear-gradient(160deg,#3a2a08,#1a1203);
+    box-shadow:0 0 20px rgba(233,196,106,.45); animation:fpGold 2.2s ease-in-out infinite;
+  }
+  .mode-card.promo .mode-label{ color:var(--gold); }
+  @keyframes fpGold{ 0%,100%{ box-shadow:0 0 12px rgba(233,196,106,.35) } 50%{ box-shadow:0 0 26px rgba(233,196,106,.85) } }
+
+  /* ---------- lobby ---------- */
+  .city-carousel{
+    flex:1 1 0; min-height:0; width:100%; max-width:none; padding:0;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap); overflow:hidden;
+  }
+  .city-card{ flex:none; min-height:0; min-width:0; padding:clamp(8px,2vh,16px); }
+  .city-card .city-name{ font-size:clamp(13px,3.3vh,18px); }
+  .badge{ font-size:clamp(9px,2.2vh,12px); padding:3px 8px; }
+
+  /* ---------- cues ---------- */
+  .cues-grid{
+    flex:1 1 0; min-height:0; width:100%; max-width:none; padding:4px;
+    display:flex; gap:var(--gap); overflow-x:auto; overflow-y:hidden; align-items:stretch;
+    scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch;
+  }
+  .cue-card{ flex:0 0 clamp(170px,30vw,260px); padding:clamp(8px,2vh,16px); gap:clamp(5px,1.6vh,12px); scroll-snap-align:start; min-height:0; }
+  .cue-visual{ height:clamp(26px,11vh,70px); }
+  .cue-card-name{ font-size:clamp(12px,3vh,15px); }
+  .cue-card-btn{ padding:clamp(5px,1.4vh,9px); }
+
+  /* ---------- match intro ---------- */
+  .vs-banner{ padding:clamp(10px,3vh,26px) clamp(14px,4vw,34px); gap:clamp(12px,3vw,26px); }
+  .vs-name{ max-width:22vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .go-banner{ font-size:clamp(22px,9vh,40px); }
+  .match-spinner{ gap:clamp(8px,2vh,16px); }
+  .spinner{ width:clamp(34px,12vh,56px); height:clamp(34px,12vh,56px); }
+
+  /* ---------- players online ---------- */
+  .wager-pick{ margin-left:auto; display:flex; align-items:center; gap:8px; font-size:.9em; }
+  .online-body{ flex:1 1 0; min-height:0; display:grid; grid-template-columns:1fr clamp(150px,26vw,250px); gap:var(--gap); }
+  .online-list{ min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:4px; -webkit-overflow-scrolling:touch; }
+  .pl-row{
+    display:flex; align-items:center; gap:10px; padding:clamp(5px,1.4vh,9px) 12px; flex:0 0 auto;
+    background:linear-gradient(160deg,var(--bg-panel),#0f0726); border:1px solid var(--panel-border); border-radius:12px;
+  }
+  .pl-av{ width:clamp(26px,7vh,36px); height:clamp(26px,7vh,36px); border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#2a1a55,#160b33); border:2px solid var(--neon-cyan); flex:0 0 auto; }
+  .pl-name{ flex:1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pl-dot{ width:9px; height:9px; border-radius:50%; background:#2ecc71; box-shadow:0 0 8px #2ecc71; flex:0 0 auto; }
+  .pl-dot.busy{ background:#f1c40f; box-shadow:0 0 8px #f1c40f; }
+  .pl-state{ font-size:.8em; opacity:.7; white-space:nowrap; }
+  .empty{ margin:auto; text-align:center; display:flex; flex-direction:column; gap:6px; align-items:center; opacity:.9; padding:10px; }
+  .empty-ic{ font-size:clamp(28px,10vh,48px); }
+  .online-side{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:clamp(6px,2vh,12px); min-height:0; overflow:auto; }
+  .side-ic{ font-size:clamp(24px,8vh,40px); }
+
+  /* ---------- invite toast + toast + modal ---------- */
+  .invite-toast{
+    position:fixed; top:max(env(safe-area-inset-top),8px); left:50%; transform:translateX(-50%); z-index:150;
+    background:linear-gradient(160deg,#241256,#10082b); border:2px solid var(--neon-magenta); border-radius:16px;
+    padding:clamp(8px,2vh,14px) clamp(12px,2.5vw,20px); box-shadow:0 0 28px rgba(255,47,208,.6);
+    display:flex; align-items:center; gap:clamp(8px,2vw,16px); max-width:94vw;
+  }
+  .invite-toast[hidden], .modal[hidden], .toast[hidden]{ display:none !important; }
+  .it-text{ font-weight:800; }
+  .it-sub{ font-size:.85em; opacity:.8; }
+  .it-bar{ position:absolute; left:10px; right:10px; bottom:4px; height:3px; border-radius:3px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .it-bar i{ display:block; height:100%; width:100%; background:var(--neon-magenta); transition:width 1s linear; }
+  .toast{
+    position:fixed; bottom:max(env(safe-area-inset-bottom),14px); left:50%; transform:translateX(-50%); z-index:180;
+    background:rgba(8,6,16,.94); border:1px solid var(--neon-cyan); color:var(--neon-cyan); border-radius:12px;
+    padding:8px 16px; font-weight:700; max-width:80vw; text-align:center; pointer-events:none;
+  }
+  .modal{ position:fixed; inset:0; z-index:170; background:rgba(4,2,12,.82); display:flex; align-items:center; justify-content:center; padding:10px; }
+  .modal-card{
+    width:min(94vw,440px); max-height:96vh; overflow:auto; display:flex; flex-direction:column; gap:clamp(6px,1.8vh,12px);
+    background:linear-gradient(160deg,var(--bg-panel),#0f0726); border:1px solid var(--neon-cyan); border-radius:16px;
+    padding:clamp(10px,2.6vh,20px); box-shadow:0 0 30px rgba(40,240,255,.3);
+  }
+  .modal-card.wide{ width:min(94vw,640px); }
+  .modal-title{ font-size:1.15em; font-weight:800; color:var(--gold); }
+  .modal-body{ opacity:.9; }
+  .modal-card .ov-row{ justify-content:flex-end; }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+  .form-grid label{ display:flex; flex-direction:column; gap:3px; font-size:.85em; opacity:.95; }
+  .claim-msg{ min-height:1.2em; font-weight:700; color:var(--gold); }
+
+  /* ---------- promo ---------- */
+  .promo-body{ flex:1 1 0; min-height:0; display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:var(--gap); }
+  .pcard{
+    min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:clamp(4px,1.2vh,9px); -webkit-overflow-scrolling:touch;
+    background:linear-gradient(160deg,var(--bg-panel),#0f0726); border:1px solid var(--panel-border); border-radius:14px; padding:clamp(8px,2vh,14px);
+  }
+  .prize-card{ border-color:var(--gold); background:linear-gradient(160deg,#2c2108,#120d03); align-items:center; text-align:center; }
+  .prize{ font-size:clamp(26px,11vh,52px); font-weight:900; color:var(--gold); text-shadow:0 0 18px rgba(233,196,106,.7); line-height:1; }
+  .pc-sub{ font-weight:700; opacity:.9; }
+  .countdown{ display:flex; gap:clamp(5px,1.2vw,10px); }
+  .countdown div{ display:flex; flex-direction:column; align-items:center; background:rgba(0,0,0,.4); border-radius:10px; padding:4px 8px; min-width:clamp(38px,7vw,56px); }
+  .countdown b{ font-size:clamp(15px,5vh,24px); font-variant-numeric:tabular-nums; }
+  .countdown span{ font-size:.65em; opacity:.7; }
+  .ended-note{ color:var(--gold); font-weight:800; }
+  .rules{ text-align:left; margin:0; padding-left:1.2em; font-size:.82em; opacity:.9; display:flex; flex-direction:column; gap:3px; }
+  .pc-title{ font-weight:800; color:var(--neon-cyan); font-size:.95em; }
+  .bigbar{ position:relative; height:clamp(16px,5vh,26px); border-radius:14px; background:rgba(255,255,255,.1); overflow:hidden; flex:0 0 auto; }
+  .bigfill{ height:100%; width:0%; background:linear-gradient(90deg,#2ecc71,#f1c40f,#ff3d81); transition:width .6s ease; }
+  .bigpct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:900; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .pc-line{ font-weight:700; }
+  .pc-line.dim{ opacity:.7; font-weight:500; font-size:.9em; }
+  .link-row{ display:flex; gap:6px; }
+  .link-row .text-in{ flex:1; min-width:0; font-size:.85em; }
+  .share-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .share-btn{
+    border:1px solid var(--panel-border); background:rgba(0,0,0,.35); color:#fff; border-radius:12px; padding:5px 11px;
+    font-weight:700; font-size:.85em; cursor:pointer; text-decoration:none; display:inline-block;
+  }
+  .share-btn.wa{ background:#128c4a; border-color:#128c4a; } .share-btn.tg{ background:#1f86c7; border-color:#1f86c7; }
+  .share-btn.fb{ background:#2a5bb8; border-color:#2a5bb8; } .share-btn.xx{ background:#111; border-color:#444; }
+  .board-row{ display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:8px; font-size:.9em; }
+  .board-row.me{ background:rgba(40,240,255,.12); border:1px solid rgba(40,240,255,.35); }
+  .board-rank{ width:1.6em; font-weight:900; color:var(--gold); }
+  .board-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .board-n{ font-weight:800; }
+
+  /* ---------- rotate gate: all pages are landscape ---------- */
+  .rotate-gate{
+    display:none; position:fixed; inset:0; z-index:300; background:#0b0620; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; text-align:center; font-weight:700; color:var(--neon-cyan); padding:24px;
+  }
+  .rotate-gate .ph{ font-size:64px; animation:rotPhone 1.8s ease-in-out infinite; }
+  @media (orientation:portrait) and (max-width:900px){ .rotate-gate{ display:flex; } }
+
+  /* very short screens (phones in landscape) */
+  @media (max-height:360px){
+    .promo-body{ grid-template-columns:1fr 1.5fr 1fr; }
+    .rules{ display:none; }
+    .setup-cols{ grid-template-columns:1.4fr 1fr; }
+  }
+  @media (max-width:560px){
+    .promo-body{ grid-template-columns:1fr 1.4fr; } .top-card{ display:none; }
+    .mode-grid{ gap:5px; }
+  }
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="fpBall" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#3a3560"/><stop offset="1" stop-color="#06040f"/></radialGradient>
+    <symbol id="fpLogo" viewBox="0 0 512 512">
+      <circle cx="256" cy="256" r="236" fill="#12092e" stroke="#28f0ff" stroke-width="12"/>
+      <circle cx="256" cy="256" r="196" fill="url(#fpBall)" stroke="#ff2fd0" stroke-width="8"/>
+      <circle cx="256" cy="226" r="92" fill="#f5f3ea"/>
+      <path d="M222 176H296V198H246V224H288V246H246V282H222Z" fill="#ff2fd0"/>
+      <ellipse cx="205" cy="150" rx="50" ry="26" fill="#fff" opacity=".13" transform="rotate(-28 205 150)"/>
+    </symbol>
+  </defs>
+</svg>
+
+  <!-- ============ SPLASH: welcome / loading ============ -->
+  <div class="screen active" id="screenSplash">
+    <div class="splash-inner">
+      <svg class="splash-logo" viewBox="0 0 512 512" aria-hidden="true"><use href="#fpLogo"/></svg>
+      <div class="splash-text">
+        <h1 class="brand">FABLOCK POOL</h1>
+        <div class="brand-sub" data-i18n="by">by FABLOCK TEC</div>
+        <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+        <div class="load-msg" id="loadMsg" data-i18n="loading">Loading…</div>
+        <button class="ov-btn start-btn" id="startBtn" hidden data-i18n="tap_start">TAP TO START</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETUP: language + nickname ============ -->
+  <div class="screen" id="screenSetup">
+    <div class="panel setup-panel">
+      <div class="sub-header"><button class="back-btn" id="setupBackBtn" hidden>← <span data-i18n="back">Back</span></button></div>
+      <div class="setup-cols">
+        <div class="setup-col">
+          <h2 data-i18n="choose_lang">Choose your language</h2>
+          <div class="lang-grid" id="langGrid"></div>
+        </div>
+        <div class="setup-col">
+          <h2 data-i18n="your_name">Your nickname</h2>
+          <input class="text-in" id="nameInput" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false">
+          <div class="hint" data-i18n="name_hint">Other players will see this name.</div>
+          <button class="ov-btn" id="setupOkBtn" data-i18n="cont">CONTINUE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <div class="screen" id="screenMenu">
+    <div class="topbar">
+      <div class="tb-left">
+        <svg class="tb-logo" viewBox="0 0 512 512" aria-hidden="true"><use href="#fpLogo"/></svg>
+        <div><div class="tb-brand">FABLOCK POOL</div><div class="tb-name" id="menuName"></div></div>
+      </div>
+      <div class="topbar-stats">
+        <div class="stat-pill">🏆 <span id="statTrophies">0</span></div>
+        <div class="stat-pill">🪙 <span id="statCoins">0</span></div>
+      </div>
+      <div class="tb-right">
+        <button class="ov-btn small" id="installBtn" hidden>⬇ <span data-i18n="install">Install</span></button>
+        <button class="gear-btn" id="menuGearBtn" data-i18n-title="settings" title="Settings">⚙️</button>
+      </div>
+    </div>
+    <div class="mode-grid" id="modeGrid">
+      <div class="mode-card" data-mode="1v1"><div class="mode-icon">🎱</div><div class="mode-label" data-i18n="m_online">Play online</div></div>
+      <div class="mode-card" data-mode="nearby"><div class="mode-icon">📡</div><div class="mode-label" data-i18n="m_nearby">Players online</div></div>
+      <div class="mode-card" data-mode="friends"><div class="mode-icon">🤝</div><div class="mode-label" data-i18n="m_friends">Play with a code</div></div>
+      <div class="mode-card" data-mode="bot"><div class="mode-icon">🤖</div><div class="mode-label" data-i18n="m_bot">Play vs bot</div></div>
+      <div class="mode-card" data-mode="training"><div class="mode-icon">🎯</div><div class="mode-label" data-i18n="m_train">Training</div></div>
+      <div class="mode-card" data-mode="cues"><div class="mode-icon">📏</div><div class="mode-label" data-i18n="m_cues">My cues</div></div>
+      <div class="mode-card promo" data-mode="promo"><div class="mode-icon">🎁</div><div class="mode-label" data-i18n="m_promo">Win ₦5,000</div><div class="mode-sub" data-i18n="sub_prize">Invite &amp; win</div></div>
+      <div class="mode-card" data-mode="share"><div class="mode-icon">🔗</div><div class="mode-label" data-i18n="m_invite">Invite friends</div></div>
+    </div>
+  </div>
+
+  <!-- ============ CUES ============ -->
+  <div class="screen" id="screenCues">
+    <div class="sub-header">
+      <button class="back-btn" id="cuesBackBtn">← <span data-i18n="back">Back</span></button>
+      <h2 data-i18n="cues_title">Your cues</h2>
+    </div>
+    <div class="cues-grid" id="cuesGrid"></div>
+  </div>
+
+  <!-- ============ LOBBY ============ -->
+  <div class="screen" id="screenLobby">
+    <div class="sub-header">
+      <button class="back-btn" id="lobbyBackBtn">← <span data-i18n="back">Back</span></button>
+      <h2 data-i18n="choose_room">Choose a room</h2>
+    </div>
+    <div class="city-carousel" id="cityCarousel"></div>
+  </div>
+
+  <!-- ============ PLAYERS ONLINE ============ -->
+  <div class="screen" id="screenOnline">
+    <div class="sub-header">
+      <button class="back-btn" id="onlineBackBtn">← <span data-i18n="back">Back</span></button>
+      <h2 data-i18n="online_title">Players online</h2>
+      <span class="count-pill" id="onlineCount">0</span>
+      <div class="wager-pick"><span data-i18n="stake">Stake</span><div class="chips" id="wagerPick"></div></div>
+    </div>
+    <div class="online-body">
+      <div class="online-list" id="onlineList"></div>
+      <div class="online-side panel">
+        <div class="side-ic">🔗</div>
+        <div data-i18n="share_more">More players = more matches. Share your invitation link!</div>
+        <button class="ov-btn small" id="onlineShareBtn" data-i18n="share">Share</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PROMO ============ -->
+  <div class="screen" id="screenPromo">
+    <div class="sub-header">
+      <button class="back-btn" id="promoBackBtn">← <span data-i18n="back">Back</span></button>
+      <h2 data-i18n="promo_title">Invite &amp; win ₦5,000</h2>
+    </div>
+    <div class="promo-body">
+      <div class="pcard prize-card">
+        <div class="prize">₦5,000</div>
+        <div class="pc-sub" data-i18n="ends_on">Ends 25 Dec 2026</div>
+        <div class="countdown" id="countdown">
+          <div><b id="cdD">--</b><span data-i18n="d">days</span></div>
+          <div><b id="cdH">--</b><span data-i18n="h">hrs</span></div>
+          <div><b id="cdM">--</b><span data-i18n="mi">min</span></div>
+          <div><b id="cdS">--</b><span data-i18n="s">sec</span></div>
+        </div>
+        <div class="ended-note" id="endedNote" hidden></div>
+        <ol class="rules">
+          <li data-i18n="rule1"></li><li data-i18n="rule2"></li><li data-i18n="rule3"></li><li data-i18n="rule4"></li>
+        </ol>
+      </div>
+      <div class="pcard me-card">
+        <div class="pc-title" data-i18n="your_progress">Your progress</div>
+        <div class="bigbar"><div class="bigfill" id="pBar"></div><span class="bigpct" id="pPct">0%</span></div>
+        <div class="pc-line" id="pFriends"></div>
+        <div class="pc-line dim" id="pJoined"></div>
+        <div class="pc-line dim" id="pRank"></div>
+        <div class="pc-title" data-i18n="your_link">Your invitation link</div>
+        <div class="link-row"><input class="text-in" id="linkBox" readonly><button class="ov-btn small" id="copyBtn" data-i18n="copy">Copy</button></div>
+        <div class="share-row" id="shareRow"></div>
+        <div id="claimArea"></div>
+      </div>
+      <div class="pcard top-card">
+        <div class="pc-title" data-i18n="leaderboard">Top inviters</div>
+        <div id="boardList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MATCH INTRO ============ -->
+  <div class="screen" id="screenMatch">
+    <div class="match-spinner" id="matchSpinner">
+      <div class="spinner"></div>
+      <div class="match-text" id="matchText" data-i18n="searching">Searching for an opponent…</div>
+      <button class="back-btn" id="matchCancelBtn" style="display:none" data-i18n="cancel">Cancel</button>
+    </div>
+    <div class="vs-banner" id="vsBanner" hidden>
+      <div class="vs-card">
+        <div class="avatar-wrap"><div class="avatar">🧑</div><div class="flag-badge">🌍</div></div>
+        <div class="vs-name" id="vsMyName"></div>
+      </div>
+      <div class="vs-mid">
+        <div class="vs-label">VS</div>
+        <div class="vs-coin" id="vsCoin">🪙 0</div>
+      </div>
+      <div class="vs-card">
+        <div class="avatar-wrap"><div class="avatar">🧑</div><div class="flag-badge" id="vsOpponentFlag">🌍</div></div>
+        <div class="vs-name" id="vsOpponentName"></div>
+      </div>
+    </div>
+    <div class="go-banner" id="goBanner" data-i18n="lets_go">Let's go!</div>
+  </div>
+
+
+  <!-- ============ SCREEN 4: GAMEPLAY (full landscape) ============ -->
+  <div class="screen" id="screenGame">
+    <div class="turn-banner" id="turnBanner"></div>
+    <div class="game-inner">
+      <div class="hud">
+        <div class="player" id="p1box">
+          <div class="avatar-wrap">
+            <div class="avatar">🧑</div>
+            <div class="flag-badge">🌍</div>
+          </div>
+          <div class="player-info">
+            <div class="name" id="p1name"></div>
+            <div class="rating">1571</div>
+            <div class="coins" id="p1coins">🪙 1500</div>
+            <div class="group" id="p1group">Group: —</div>
+            <div class="balls-left" id="p1balls"></div>
+          </div>
+        </div>
+
+        <div class="score-center">
+          <div class="score-row">
+            <span class="score-num" id="p1score">0</span>
+            <div class="pot-badge"><span class="dice">🎲</span><span id="potAmount">150</span></div>
+            <span class="score-num" id="p2score">0</span>
+          </div>
+          <div class="center-status" id="statusMsg"></div>
+        </div>
+
+        <div class="player" id="p2box">
+          <div class="avatar-wrap">
+            <div class="avatar">🧑</div>
+            <div class="flag-badge" id="p2flag">🇺🇸</div>
+          </div>
+          <div class="player-info">
+            <div class="name" id="p2name">Okuneva</div>
+            <div class="rating" id="p2rating">1495</div>
+            <div class="coins" id="p2coins">🪙 1500</div>
+            <div class="group" id="p2group">Group: —</div>
+            <div class="balls-left" id="p2balls"></div>
+          </div>
+          <button class="gear-btn" id="gameGearBtn" data-i18n-title="menu_btn" title="Menu">⚙️</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="cue-rack" id="cueRack">
+          <div class="rack-title" data-i18n="cue">CUE</div>
+          <div class="rack-cue-preview" id="rackCuePreview">
+            <div class="rack-cue-bar" id="rackCueBar"></div>
+            <div class="rack-cue-ring" id="rackRing1"></div>
+            <div class="rack-cue-ring" id="rackRing2"></div>
+          </div>
+          <div class="rack-cue-name" id="rackCueName">Emerald Gold</div>
+          <div class="rack-stats" id="rackStats">
+            <div class="rack-stat-row"><span class="label">P</span><div class="rack-stat-bar"><div class="fill" id="rackPowerFill"></div></div></div>
+            <div class="rack-stat-row"><span class="label">A</span><div class="rack-stat-bar"><div class="fill" id="rackAimFill"></div></div></div>
+            <div class="rack-stat-row"><span class="label">S</span><div class="rack-stat-bar"><div class="fill" id="rackSpinFill"></div></div></div>
+          </div>
+          <div class="rack-thumbs" id="rackThumbs"></div>
+        </div>
+
+        <div class="table-area" id="tableArea">
+          <div class="table-shell" id="tableShell">
+            <canvas id="table" width="1000" height="520"></canvas>
+            <div class="bih-bar" id="ballInHandBar">
+              <span data-i18n="ball_in_hand">Ball in hand — drag the white ball, then confirm.</span>
+              <button id="confirmPlaceBtn" data-i18n="confirm_btn">CONFIRM ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-col">
+          <div class="power-wrap" id="powerWrap" tabindex="0" role="slider"
+               aria-label="Shot power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+               data-i18n-title="power_title" title="Drag to set shot power — release to shoot (arrow keys work too)">
+            <div id="powerFill"></div>
+            <div class="power-label" id="powerLabel">0%</div>
+            <div class="power-arrow" id="powerArrow"></div>
+          </div>
+          <button class="shoot-btn" id="shootBtn" title="Shoot"><span></span></button>
+          <div class="spin-wrap" id="spinWrap" data-i18n-title="spin_title" title="Cue ball spin — drag off-center for follow/draw and side english">
+            <div class="spin-ball">
+              <div class="spin-cross"></div>
+              <div class="spin-dot" id="spinDot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-msg" id="aimHint"></div>
+      <button id="restartBtn">RESTART</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <h2 id="overlayText">Player 1 wins!</h2>
+    <div id="overlayPayout" style="color:var(--gold);font-size:15px;font-weight:600;"></div>
+    <div class="ov-row"><button class="ov-btn" id="restartBtn2">REMATCH</button><button class="ov-btn alt" id="exitBtn" data-i18n="menu">MENU</button></div>
+  </div>
+
+
+  <div class="rotate-gate" id="rotateGate"><div class="ph">📱</div><div data-i18n="rotate">Rotate your phone to landscape to play</div></div>
+
+  <div class="invite-toast" id="inviteToast" hidden>
+    <div><div class="it-text" id="itText"></div><div class="it-sub" id="itSub"></div></div>
+    <button class="ov-btn small" id="itYes"></button>
+    <button class="ov-btn small alt" id="itNo"></button>
+    <div class="it-bar"><i id="itBar"></i></div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-body" id="modalBody"></div>
+      <input class="text-in" id="modalInput" hidden autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="ov-row"><button class="ov-btn alt" id="modalAlt" hidden></button><button class="ov-btn alt" id="modalNo"></button><button class="ov-btn" id="modalYes"></button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="claimModal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-title" data-i18n="claim_btn">Send account details</div>
+      <div class="modal-body" data-i18n="claim_intro"></div>
+      <div class="form-grid">
+        <label><span data-i18n="bank">Bank name</span><input class="text-in" id="clBank" maxlength="60" autocomplete="off"></label>
+        <label><span data-i18n="acct_no">Account number</span><input class="text-in" id="clAcct" maxlength="10" inputmode="numeric" autocomplete="off"></label>
+        <label><span data-i18n="acct_name">Account name</span><input class="text-in" id="clName" maxlength="80" autocomplete="off"></label>
+        <label><span data-i18n="phone">Phone</span><input class="text-in" id="clPhone" maxlength="20" inputmode="tel" autocomplete="off"></label>
+      </div>
+      <div class="claim-msg" id="clMsg"></div>
+      <div class="ov-row"><button class="ov-btn alt" id="clClose" data-i18n="close">Close</button><button class="ov-btn" id="clSend" data-i18n="send">SEND</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  // ================= LANGUAGES =================
+  // To add a language: add an entry to LANGS and a block to I18N with the same keys.
+  // A missing key falls back to English, so a partial translation still works.
+  const BRAND = 'FABLOCK POOL';
+  const LANGS = [
+    ['en','English'], ['pcm','Naija Pidgin'], ['yo','Yorùbá'], ['ha','Hausa'], ['ig','Igbo'], ['fr','Français']
+  ];
+  const I18N = {
+  en:{
+    by:"by FABLOCK TEC", loading:"Loading…", ready:"Ready!", tap_start:"TAP TO START",
+    choose_lang:"Choose your language", your_name:"Your nickname", name_hint:"Other players will see this name.", cont:"CONTINUE", back:"Back",
+    settings:"Settings", install:"Install", installed:"App installed!",
+    install_ios:"To install: tap the Share button, then “Add to Home Screen”.",
+    install_other:"To install: open your browser menu and choose “Install app” or “Add to Home screen”.", close:"Close",
+    m_online:"Play online", m_nearby:"Players online", m_friends:"Play with a code", m_bot:"Play vs bot", m_train:"Training",
+    m_cues:"My cues", m_promo:"Win ₦5,000", m_invite:"Invite friends", sub_prize:"Invite & win",
+    choose_room:"Choose a room", reward:"Reward", race:"Race to {n}", ball8:"8-Ball", ball9:"9-Ball", cues_title:"Your cues",
+    searching:"Searching for an opponent…", cancel:"Cancel", lets_go:"Let's go!", room_wait:"Room {code} — waiting for your friend…",
+    room_prompt:"Room code", room_prompt_hint:"Both players type the same code (3–12 letters or digits).", ok:"OK",
+    no_server:"Server not configured", server_down:"Server unavailable", no_opp:"No opponent found", unstable:"Unstable connection…",
+    bot_fallback:"{why} — playing against the bot", opp:"Opponent", bot:"CPU Bot", rotate:"Rotate your phone to landscape to play",
+    offline_err:"No connection. Try again.",
+    cue:"CUE", group:"Group", solids:"Solids (1-7)", stripes:"Stripes (9-15)",
+    ball_in_hand:"Ball in hand — drag the white ball, then confirm.", confirm_btn:"CONFIRM ▶",
+    power_title:"Drag to set shot power — release to shoot (arrow keys work too)",
+    spin_title:"Cue ball spin — drag off-center for follow/draw and side english", menu_btn:"Menu",
+    you_break:"Your break!", opp_break:"Opponent is breaking…", your_turn:"It's your turn",
+    st_break:"{name}'s turn — break!", st_foul:"Foul — {reason} {name} has ball in hand.", st_again:"{name} potted a ball — shoot again!",
+    st_mixed:"Mixed pot — {name}'s turn.", st_none:"No ball potted — {name}'s turn.",
+    r_scratch:"Scratch — cue ball is back in play.", r_wrong:"Hit the wrong group first.", r_nocontact:"No ball contacted.",
+    e_legal8:"Legally sank the 8-ball after clearing the table.", e_scratch8:"Scratched while sinking the 8-ball.", e_early8:"Sank the 8-ball too early.",
+    e_left:"Opponent left the match.", e_disc:"Opponent disconnected.", e_forfeit:"Forfeit.",
+    ov_you_win:"🏆 You win! {reason}", ov_wins:"🏆 {name} wins! {reason}", ov_pot:"Takes the pot of {pot} 🪙 — now {bal} ({loser}: {lbal})",
+    rematch:"REMATCH FOR {n} 🎲", menu:"MENU", wait_opp:"Waiting for opponent…", opp_left:"Opponent left",
+    leave_q:"Leave the match? You lose your stake.", leave:"Leave", stay:"Stay", restart_q:"Restart the match?", player_n:"Player {n}",
+    equip:"Equip", equipped:"✓ Equipped", power:"Power", aim:"Aim", spin:"Spin", rar_common:"Common", rar_rare:"Rare", rar_epic:"Epic", lv:"Lv",
+    online_title:"Players online", online_none:"Nobody else is online right now.", online_none2:"Invite your friends — then you can play each other!",
+    challenge:"Challenge", in_match:"In a match", stake:"Stake", waiting_for:"Waiting for {name} to accept…", challenges_you:"{name} challenges you!",
+    accept:"Accept", decline:"Decline", declined:"The request was declined or cancelled.", no_answer:"No answer. Try another player.",
+    share_more:"More players = more matches. Share your invitation link!",
+    promo_title:"Invite & win ₦5,000", ends_on:"Ends 25 Dec 2026", d:"days", h:"hrs", mi:"min", s:"sec", promo_ended:"The promo has ended",
+    rule1:"Share your invitation link with friends and on social media.", rule2:"A friend counts once they open your link and play one online match.",
+    rule3:"Get 20 friends to fill the bar to 100%.", rule4:"When the promo ends, the player with the most friends (at least 20) wins ₦5,000.",
+    your_progress:"Your progress", friends_count:"{n} / {t} friends played", joined_n:"{n} opened your link", rank_n:"Rank #{n}", no_rank:"Not ranked yet",
+    your_link:"Your invitation link", copy:"Copy", copied:"Link copied!", share:"Share",
+    share_text:"Play {brand} with me! Join with my link and let’s play pool:", leaderboard:"Top inviters", you:"You",
+    no_board:"Nobody on the board yet — be the first!", link_offline:"Connect to the internet to get your link.",
+    winner_is:"Winner: {name} with {n} friends", no_winner:"Nobody reached 20 friends, so there is no winner.", you_won:"🎉 You won ₦5,000!",
+    claim_intro:"Send your account details. We will credit you after checking.", claim_sent:"Details received. You will be credited soon.",
+    bank:"Bank name", acct_no:"Account number (10 digits)", acct_name:"Account name", phone:"Phone (optional)", send:"SEND",
+    fix_details:"Update details", sending:"Sending…", claim_ok:"Sent! We received your details.", bad_acct:"Account number must be 10 digits.",
+    claim_btn:"Send account details"
+  },
+  fr:{
+    by:"par FABLOCK TEC", loading:"Chargement…", ready:"Prêt !", tap_start:"APPUYEZ POUR COMMENCER",
+    choose_lang:"Choisissez votre langue", your_name:"Votre pseudo", name_hint:"Les autres joueurs verront ce nom.", cont:"CONTINUER", back:"Retour",
+    settings:"Réglages", install:"Installer", installed:"Application installée !",
+    install_ios:"Pour installer : touchez Partager, puis « Sur l’écran d’accueil ».",
+    install_other:"Pour installer : ouvrez le menu du navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».", close:"Fermer",
+    m_online:"Jouer en ligne", m_nearby:"Joueurs en ligne", m_friends:"Jouer avec un code", m_bot:"Jouer contre le bot", m_train:"Entraînement",
+    m_cues:"Mes queues", m_promo:"Gagnez 5 000 ₦", m_invite:"Inviter des amis", sub_prize:"Invitez et gagnez",
+    choose_room:"Choisissez une salle", reward:"Récompense", race:"Premier à {n}", cues_title:"Vos queues",
+    searching:"Recherche d’un adversaire…", cancel:"Annuler", lets_go:"C’est parti !", room_wait:"Salle {code} — en attente de l’ami…",
+    room_prompt:"Code de la salle", room_prompt_hint:"Les deux joueurs tapent le même code (3 à 12 lettres ou chiffres).",
+    no_server:"Serveur non configuré", server_down:"Serveur indisponible", no_opp:"Aucun adversaire trouvé", unstable:"Connexion instable…",
+    bot_fallback:"{why} — match contre le bot", opp:"Adversaire", bot:"Bot CPU", rotate:"Tournez votre téléphone en mode paysage pour jouer",
+    offline_err:"Pas de connexion. Réessayez.",
+    cue:"QUEUE", group:"Groupe", solids:"Pleines (1-7)", stripes:"Rayées (9-15)",
+    ball_in_hand:"Bille en main — faites glisser la bille blanche, puis confirmez.", confirm_btn:"CONFIRMER ▶",
+    power_title:"Glissez pour régler la puissance — relâchez pour tirer (les flèches fonctionnent aussi)",
+    spin_title:"Effet de la bille blanche — glissez hors du centre pour rétro/coulé et effet latéral", menu_btn:"Menu",
+    you_break:"À vous de casser !", opp_break:"L’adversaire va casser…", your_turn:"C’est votre tour",
+    st_break:"Tour de {name} — casse !", st_foul:"Faute — {reason} {name} a la bille en main.", st_again:"{name} a empoché une bille — rejouez !",
+    st_mixed:"Empoche mixte — tour de {name}.", st_none:"Aucune bille empochée — tour de {name}.",
+    r_scratch:"Blanche empochée — elle revient en jeu.", r_wrong:"Mauvais groupe touché en premier.", r_nocontact:"Aucune bille touchée.",
+    e_legal8:"A empoché la 8 légalement après avoir nettoyé la table.", e_scratch8:"Blanche empochée en jouant la 8.", e_early8:"A empoché la 8 trop tôt.",
+    e_left:"L’adversaire a quitté la partie.", e_disc:"L’adversaire est déconnecté.", e_forfeit:"Forfait.",
+    ov_you_win:"🏆 Vous gagnez ! {reason}", ov_wins:"🏆 {name} gagne ! {reason}", ov_pot:"Remporte la cagnotte de {pot} 🪙 — maintenant {bal} ({loser} : {lbal})",
+    rematch:"REVANCHE POUR {n} 🎲", menu:"MENU", wait_opp:"En attente de l’adversaire…", opp_left:"Adversaire parti",
+    leave_q:"Quitter la partie ? Vous perdez votre mise.", leave:"Quitter", stay:"Rester", restart_q:"Recommencer la partie ?", player_n:"Joueur {n}",
+    equip:"Équiper", equipped:"✓ Équipée", power:"Puissance", aim:"Visée", spin:"Effet", rar_common:"Commune", rar_rare:"Rare", rar_epic:"Épique", lv:"Niv",
+    online_title:"Joueurs en ligne", online_none:"Personne d’autre n’est en ligne pour l’instant.", online_none2:"Invitez vos amis — vous pourrez jouer ensemble !",
+    challenge:"Défier", in_match:"En partie", stake:"Mise", waiting_for:"En attente de {name}…", challenges_you:"{name} vous défie !",
+    accept:"Accepter", decline:"Refuser", declined:"La demande a été refusée ou annulée.", no_answer:"Pas de réponse. Essayez un autre joueur.",
+    share_more:"Plus de joueurs = plus de parties. Partagez votre lien d’invitation !",
+    promo_title:"Invitez et gagnez 5 000 ₦", ends_on:"Se termine le 25 déc. 2026", d:"jours", h:"h", mi:"min", s:"s", promo_ended:"La promotion est terminée",
+    rule1:"Partagez votre lien d’invitation avec vos amis et sur les réseaux sociaux.", rule2:"Un ami compte dès qu’il ouvre votre lien et joue une partie en ligne.",
+    rule3:"Réunissez 20 amis pour remplir la barre à 100 %.", rule4:"À la fin de la promotion, le joueur qui a le plus d’amis (au moins 20) gagne 5 000 ₦.",
+    your_progress:"Votre progression", friends_count:"{n} / {t} amis ont joué", joined_n:"{n} ont ouvert votre lien", rank_n:"Rang n°{n}", no_rank:"Pas encore classé",
+    your_link:"Votre lien d’invitation", copy:"Copier", copied:"Lien copié !", share:"Partager",
+    share_text:"Joue à {brand} avec moi ! Rejoins-moi avec mon lien et jouons au billard :", leaderboard:"Meilleurs parrains", you:"Vous",
+    no_board:"Personne au classement — soyez le premier !", link_offline:"Connectez-vous à Internet pour obtenir votre lien.",
+    winner_is:"Gagnant : {name} avec {n} amis", no_winner:"Personne n’a atteint 20 amis, il n’y a donc pas de gagnant.", you_won:"🎉 Vous avez gagné 5 000 ₦ !",
+    claim_intro:"Envoyez vos coordonnées bancaires. Nous vous créditerons après vérification.", claim_sent:"Coordonnées reçues. Vous serez crédité bientôt.",
+    bank:"Nom de la banque", acct_no:"Numéro de compte (10 chiffres)", acct_name:"Nom du compte", phone:"Téléphone (facultatif)", send:"ENVOYER",
+    fix_details:"Modifier les coordonnées", sending:"Envoi…", claim_ok:"Envoyé ! Nous avons reçu vos coordonnées.", bad_acct:"Le numéro de compte doit comporter 10 chiffres.",
+    claim_btn:"Envoyer mes coordonnées"
+  },
+  pcm:{
+    by:"by FABLOCK TEC", loading:"E dey load…", ready:"E don ready!", tap_start:"TOUCH TO START",
+    choose_lang:"Choose your language", your_name:"Your name", name_hint:"Other players go see this name.", cont:"CONTINUE", back:"Go back",
+    settings:"Settings", install:"Install", installed:"App don install!",
+    install_ios:"To install: tap Share button, then “Add to Home Screen”.",
+    install_other:"To install: open your browser menu, then choose “Install app” or “Add to Home screen”.", close:"Close",
+    m_online:"Play online", m_nearby:"Who dey online", m_friends:"Play with code", m_bot:"Play against bot", m_train:"Practice",
+    m_cues:"My cues", m_promo:"Win ₦5,000", m_invite:"Invite your padi dem", sub_prize:"Invite, win money",
+    choose_room:"Choose room", reward:"Reward", race:"First to {n}", cues_title:"Your cues",
+    searching:"We dey find person to play with…", cancel:"Cancel", lets_go:"Make we go!", room_wait:"Room {code} — we dey wait for your padi…",
+    room_prompt:"Room code", room_prompt_hint:"Una two must type the same code (3 to 12 letters or numbers).",
+    no_server:"Server never set", server_down:"Server no dey work", no_opp:"We no see person to play with", unstable:"Network no stable…",
+    bot_fallback:"{why} — you go play with bot", opp:"Opponent", bot:"CPU Bot", rotate:"Turn your phone sideways (landscape) to play",
+    offline_err:"No network. Try again.",
+    cue:"CUE", group:"Group", solids:"Solids (1-7)", stripes:"Stripes (9-15)",
+    ball_in_hand:"Ball dey your hand — drag the white ball, then confirm.", confirm_btn:"CONFIRM ▶",
+    power_title:"Drag to set power — leave am to shoot (arrow keys dey work too)",
+    spin_title:"Spin for white ball — drag from the center for follow, draw and side spin", menu_btn:"Menu",
+    you_break:"Na your turn to break!", opp_break:"Opponent dey break…", your_turn:"Na your turn",
+    st_break:"Na {name} turn — break!", st_foul:"Foul — {reason} {name} get ball for hand.", st_again:"{name} pot ball — shoot again!",
+    st_mixed:"Mixed pot — na {name} turn.", st_none:"No ball enter — na {name} turn.",
+    r_scratch:"Scratch — white ball don return.", r_wrong:"You hit the wrong group first.", r_nocontact:"You no touch any ball.",
+    e_legal8:"E pot the 8-ball correct after e clear the table.", e_scratch8:"White ball enter when e dey pot 8-ball.", e_early8:"E pot the 8-ball too early.",
+    e_left:"Opponent don comot from the match.", e_disc:"Opponent network don cut.", e_forfeit:"E forfeit.",
+    ov_you_win:"🏆 You win! {reason}", ov_wins:"🏆 {name} win! {reason}", ov_pot:"E carry the pot of {pot} 🪙 — now e be {bal} ({loser}: {lbal})",
+    rematch:"PLAY AGAIN FOR {n} 🎲", menu:"MENU", wait_opp:"We dey wait for opponent…", opp_left:"Opponent don leave",
+    leave_q:"You wan leave the match? You go lose your stake.", leave:"Leave", stay:"Stay", restart_q:"Make we start the match again?", player_n:"Player {n}",
+    equip:"Use am", equipped:"✓ You dey use am", power:"Power", aim:"Aim", spin:"Spin", rar_common:"Common", rar_rare:"Rare", rar_epic:"Epic", lv:"Lv",
+    online_title:"Who dey online", online_none:"Nobody else dey online now.", online_none2:"Invite your padi dem — then una fit play each other!",
+    challenge:"Challenge", in_match:"E dey play", stake:"Stake", waiting_for:"We dey wait make {name} accept…", challenges_you:"{name} dey challenge you!",
+    accept:"Accept", decline:"Reject", declined:"Dem reject the request or dem cancel am.", no_answer:"E no answer. Try another person.",
+    share_more:"More people mean more matches. Share your invite link!",
+    promo_title:"Invite, win ₦5,000", ends_on:"E go end 25 Dec 2026", d:"days", h:"hrs", mi:"min", s:"sec", promo_ended:"The promo don end",
+    rule1:"Share your invite link give your padi dem and for social media.", rule2:"Person count when e open your link and play one online match.",
+    rule3:"Bring 20 people make the bar full to 100%.", rule4:"When the promo end, the person wey get the most friends (at least 20) go win ₦5,000.",
+    your_progress:"Your progress", friends_count:"{n} / {t} friends don play", joined_n:"{n} don open your link", rank_n:"Position #{n}", no_rank:"You never dey the list",
+    your_link:"Your invite link", copy:"Copy", copied:"Link don copy!", share:"Share",
+    share_text:"Come play {brand} with me! Use my link join make we play pool:", leaderboard:"Top inviters", you:"You",
+    no_board:"Nobody dey the list yet — be the first!", link_offline:"Put data or Wi-Fi to get your link.",
+    winner_is:"Winner: {name} with {n} friends", no_winner:"Nobody reach 20 friends, so no winner.", you_won:"🎉 You win ₦5,000!",
+    claim_intro:"Send your account details. We go credit you after we check.", claim_sent:"We don see your details. We go credit you soon.",
+    bank:"Bank name", acct_no:"Account number (10 digits)", acct_name:"Account name", phone:"Phone number (optional)", send:"SEND",
+    fix_details:"Change details", sending:"E dey send…", claim_ok:"E don go! We don receive your details.", bad_acct:"Account number must be 10 digits.",
+    claim_btn:"Send account details"
+  },
+  yo:{
+    by:"láti ọwọ́ FABLOCK TEC", loading:"Ó ń gbé jáde…", ready:"Ó ti ṣetán!", tap_start:"FỌWỌ́ KÀN LÁTI BẸ̀RẸ̀",
+    choose_lang:"Yan èdè rẹ", your_name:"Orúkọ àmúlò rẹ", name_hint:"Àwọn ẹlòmíràn yóò rí orúkọ yìí.", cont:"TẸ̀SÍWÁJÚ", back:"Padà",
+    settings:"Ètò", install:"Fi sórí ẹ̀rọ", installed:"A ti fi ohun èlò sórí ẹ̀rọ!",
+    install_ios:"Láti fi sórí ẹ̀rọ: tẹ bọ́tìnì Share, lẹ́yìn náà yan “Add to Home Screen”.",
+    install_other:"Láti fi sórí ẹ̀rọ: ṣí àtòjọ ẹ̀rọ aṣàwárí rẹ, kí o yan “Install app” tàbí “Add to Home screen”.", close:"Pa",
+    m_online:"Ṣeré lórí íńtánẹ́ẹ̀tì", m_nearby:"Àwọn tó wà lórí íńtánẹ́ẹ̀tì", m_friends:"Ṣeré pẹ̀lú kóòdù", m_bot:"Ṣeré pẹ̀lú bọ́ọ̀tì", m_train:"Ìdánrawò",
+    m_cues:"Àwọn kiu mi", m_promo:"Gba ₦5,000", m_invite:"Pe àwọn ọ̀rẹ́", sub_prize:"Pe kí o sì ṣẹ́gun",
+    choose_room:"Yan yàrá", reward:"Èrè", race:"Ẹni tó kọ́kọ́ dé {n}", cues_title:"Àwọn kiu rẹ",
+    searching:"À ń wá ẹni tí ẹ ó jọ ṣeré…", cancel:"Fagilé", lets_go:"Ẹ jẹ́ ká lọ!", room_wait:"Yàrá {code} — à ń dúró de ọ̀rẹ́ rẹ…",
+    room_prompt:"Kóòdù yàrá", room_prompt_hint:"Ẹ̀yin méjèèjì gbọ́dọ̀ tẹ kóòdù kan náà (lẹ́tà tàbí nọ́ńbà 3 sí 12).",
+    no_server:"A kò tíì ṣètò sáfà", server_down:"Sáfà kò sí", no_opp:"A kò rí ẹni tí ẹ ó ṣeré", unstable:"Nẹ́tíwọ́ọ̀kì kò dúró ṣinṣin…",
+    bot_fallback:"{why} — ìwọ yóò ṣeré pẹ̀lú bọ́ọ̀tì", opp:"Alátakò", bot:"Bọ́ọ̀tì CPU", rotate:"Yí fóònù rẹ sí ẹ̀gbẹ́ (landscape) láti ṣeré",
+    offline_err:"Kò sí nẹ́tíwọ́ọ̀kì. Tún gbìyànjú.",
+    cue:"KIU", group:"Ẹgbẹ́", solids:"Aláwọ̀ kan (1-7)", stripes:"Aláwọ̀ ìlà (9-15)",
+    ball_in_hand:"Bọ́ọ̀lù wà lọ́wọ́ rẹ — fa bọ́ọ̀lù funfun, lẹ́yìn náà jẹ́rìí sí i.", confirm_btn:"JẸ́RÌÍ SÍ I ▶",
+    power_title:"Fa láti ṣètò agbára — tú sílẹ̀ láti ta (àwọn kọ́kọ́rọ́ ọfà náà ń ṣiṣẹ́)",
+    spin_title:"Yíyí bọ́ọ̀lù funfun — fa kúrò láàrín fún follow, draw àti side spin", menu_btn:"Àtòjọ",
+    you_break:"Tìrẹ ni láti fọ́ bọ́ọ̀lù!", opp_break:"Alátakò ń fọ́ bọ́ọ̀lù…", your_turn:"Tìrẹ ni",
+    st_break:"Ìgbà {name} — fọ́ bọ́ọ̀lù!", st_foul:"Àṣìṣe — {reason} {name} ní bọ́ọ̀lù lọ́wọ́.", st_again:"{name} fi bọ́ọ̀lù sínú ihò — tún ta!",
+    st_mixed:"Ìkòkò àdàlú — ìgbà {name} ni.", st_none:"Kò sí bọ́ọ̀lù tó wọ ihò — ìgbà {name} ni.",
+    r_scratch:"Bọ́ọ̀lù funfun wọ ihò — ó padà sórí tábìlì.", r_wrong:"O kọ́kọ́ lu ẹgbẹ́ tí kò tọ́.", r_nocontact:"O kò fọwọ́ kan bọ́ọ̀lù kankan.",
+    e_legal8:"Ó fi 8-ball sínú ihò lọ́nà tó tọ́ lẹ́yìn tó ti parí tábìlì.", e_scratch8:"Bọ́ọ̀lù funfun wọ ihò nígbà tó ń fi 8-ball sínú ihò.", e_early8:"Ó fi 8-ball sínú ihò ní kùtùkùtù jù.",
+    e_left:"Alátakò ti kúrò nínú eré.", e_disc:"Nẹ́tíwọ́ọ̀kì alátakò ti já.", e_forfeit:"Ó juwọ́ sílẹ̀.",
+    ov_you_win:"🏆 O ṣẹ́gun! {reason}", ov_wins:"🏆 {name} ṣẹ́gun! {reason}", ov_pot:"Ó gba ìkòkò {pot} 🪙 — báyìí ó jẹ́ {bal} ({loser}: {lbal})",
+    rematch:"TÚN ṢERÉ FÚN {n} 🎲", menu:"ÀTÒJỌ", wait_opp:"À ń dúró de alátakò…", opp_left:"Alátakò ti lọ",
+    leave_q:"Ṣé o fẹ́ kúrò nínú eré? O máa pàdánù owó tí o fi sílẹ̀.", leave:"Kúrò", stay:"Dúró", restart_q:"Tún eré bẹ̀rẹ̀?", player_n:"Olùṣeré {n}",
+    equip:"Lò ó", equipped:"✓ Ò ń lò ó", power:"Agbára", aim:"Ìfojúsùn", spin:"Yíyí", rar_common:"Gbogbogbòò", rar_rare:"Àìrí-fìrí", rar_epic:"Àgbàyanu", lv:"Ìpele",
+    online_title:"Àwọn tó wà lórí íńtánẹ́ẹ̀tì", online_none:"Kò sí ẹlòmíràn lórí íńtánẹ́ẹ̀tì báyìí.", online_none2:"Pe àwọn ọ̀rẹ́ rẹ — kí ẹ lè jọ ṣeré!",
+    challenge:"Pè níjà", in_match:"Ó ń ṣeré", stake:"Owó tí a fi lélẹ̀", waiting_for:"À ń dúró kí {name} gbà…", challenges_you:"{name} ń pè ọ́ níjà!",
+    accept:"Gbà", decline:"Kọ̀", declined:"A kọ̀ ìbéèrè náà tàbí a fagilé e.", no_answer:"Kò dáhùn. Gbìyànjú ẹlòmíràn.",
+    share_more:"Àwọn èèyàn púpọ̀ túmọ̀ sí eré púpọ̀. Pín ọ̀nà ìkésí rẹ!",
+    promo_title:"Pe kí o sì gba ₦5,000", ends_on:"Ó parí ní 25 Dec 2026", d:"ọjọ́", h:"wákàtí", mi:"ìṣẹ́jú", s:"ìṣẹ́jú-àáyá", promo_ended:"Ìpolówó ti parí",
+    rule1:"Pín ọ̀nà ìkésí rẹ fún àwọn ọ̀rẹ́ àti lórí ẹ̀rọ ìbánisọ̀rọ̀.", rule2:"Ọ̀rẹ́ kan ń ka nígbà tó bá ṣí ọ̀nà rẹ tó sì ṣeré kan lórí íńtánẹ́ẹ̀tì.",
+    rule3:"Mú àwọn ọ̀rẹ́ 20 wá láti kún ìlà náà sí 100%.", rule4:"Nígbà tí ìpolówó bá parí, ẹni tó ní ọ̀rẹ́ jù lọ (kò gbọdọ̀ dín ní 20) ni yóò gba ₦5,000.",
+    your_progress:"Ìlọsíwájú rẹ", friends_count:"{n} / {t} ọ̀rẹ́ ti ṣeré", joined_n:"{n} ti ṣí ọ̀nà rẹ", rank_n:"Ipò #{n}", no_rank:"A kò tíì fún ọ ní ipò",
+    your_link:"Ọ̀nà ìkésí rẹ", copy:"Ṣàdàkọ", copied:"A ti ṣàdàkọ ọ̀nà náà!", share:"Pín",
+    share_text:"Wá ṣeré {brand} pẹ̀lú mi! Lo ọ̀nà mi kí a jọ ṣeré pool:", leaderboard:"Àwọn tó pè jù", you:"Ìwọ",
+    no_board:"Kò sí ẹnìkan níbẹ̀ síbẹ̀ — jẹ́ ẹni àkọ́kọ́!", link_offline:"So mọ́ íńtánẹ́ẹ̀tì láti gba ọ̀nà rẹ.",
+    winner_is:"Olùṣẹ́gun: {name} pẹ̀lú ọ̀rẹ́ {n}", no_winner:"Kò sí ẹni tó dé ọ̀rẹ́ 20, nítorí náà kò sí olùṣẹ́gun.", you_won:"🎉 O gba ₦5,000!",
+    claim_intro:"Fi àlàyé àkántì rẹ ránṣẹ́. A ó san án fún ọ lẹ́yìn tí a bá ti yẹ̀ ẹ́ wò.", claim_sent:"A ti gba àlàyé rẹ. A ó san án fún ọ láìpẹ́.",
+    bank:"Orúkọ báńkì", acct_no:"Nọ́ńbà àkántì (oní-díjítì 10)", acct_name:"Orúkọ àkántì", phone:"Fóònù (kò pọn dandan)", send:"RÁNṢẸ́",
+    fix_details:"Ṣàtúnṣe àlàyé", sending:"Ó ń ránṣẹ́…", claim_ok:"A ti rán an! A ti gba àlàyé rẹ.", bad_acct:"Nọ́ńbà àkántì gbọdọ̀ jẹ́ díjítì 10.",
+    claim_btn:"Fi àlàyé àkántì ránṣẹ́"
+  },
+  ha:{
+    by:"daga FABLOCK TEC", loading:"Ana lodawa…", ready:"An shirya!", tap_start:"DANNA DOMIN FARAWA",
+    choose_lang:"Zaɓi yarenka", your_name:"Sunanka na wasa", name_hint:"Sauran ’yan wasa za su ga wannan sunan.", cont:"CI GABA", back:"Koma",
+    settings:"Saituna", install:"Sanya", installed:"An sanya manhajar!",
+    install_ios:"Don sanyawa: danna Share, sannan “Add to Home Screen”.",
+    install_other:"Don sanyawa: buɗe menu na burauzarka ka zaɓi “Install app” ko “Add to Home screen”.", close:"Rufe",
+    m_online:"Yi wasa a kan layi", m_nearby:"’Yan wasa a kan layi", m_friends:"Yi wasa da lamba", m_bot:"Yi wasa da bot", m_train:"Atisaye",
+    m_cues:"Sandunan wasana", m_promo:"Ci ₦5,000", m_invite:"Gayyaci abokai", sub_prize:"Gayyata ka ci kyauta",
+    choose_room:"Zaɓi ɗaki", reward:"Lada", race:"Na farko zuwa {n}", cues_title:"Sandunan wasanka",
+    searching:"Ana neman abokin wasa…", cancel:"Soke", lets_go:"Mu tafi!", room_wait:"Ɗaki {code} — ana jiran abokinka…",
+    room_prompt:"Lambar ɗaki", room_prompt_hint:"Dukkanku biyu ku rubuta lamba ɗaya (haruffa ko lambobi 3 zuwa 12).", ok:"To",
+    no_server:"Ba a saita sabar ba", server_down:"Sabar ba ta samuwa", no_opp:"Ba a sami abokin wasa ba", unstable:"Haɗin intanet ba shi da ƙarfi…",
+    bot_fallback:"{why} — za ka yi wasa da bot", opp:"Abokin hamayya", bot:"Bot na CPU", rotate:"Juya wayarka a kwance (landscape) don yin wasa",
+    offline_err:"Babu haɗin intanet. Sake gwadawa.",
+    cue:"SANDA", group:"Rukuni", solids:"Cikakku (1-7)", stripes:"Masu layi (9-15)",
+    ball_in_hand:"Ƙwallo yana hannunka — ja farin ƙwallo, sannan ka tabbatar.", confirm_btn:"TABBATAR ▶",
+    power_title:"Ja don saita ƙarfi — saki don harbawa (maɓallan kibiya ma suna aiki)",
+    spin_title:"Jujjuyawar farin ƙwallo — ja daga tsakiya don follow, draw da side spin", menu_btn:"Menu",
+    you_break:"Naka ne ka fara fasawa!", opp_break:"Abokin hamayya yana fasawa…", your_turn:"Lokacinka ne",
+    st_break:"Lokacin {name} — fasa!", st_foul:"Kuskure — {reason} {name} yana da ƙwallo a hannu.", st_again:"{name} ya sa ƙwallo a rami — sake harbawa!",
+    st_mixed:"Gauraye — lokacin {name} ne.", st_none:"Babu ƙwallon da ya shiga rami — lokacin {name} ne.",
+    r_scratch:"Farin ƙwallo ya shiga rami — ya dawo wasa.", r_wrong:"Ka fara bugun rukunin da bai dace ba.", r_nocontact:"Ba ka taɓa ƙwallo ba.",
+    e_legal8:"Ya sa 8-ball a rami daidai bayan ya share tebur.", e_scratch8:"Farin ƙwallo ya shiga rami yayin sa 8-ball.", e_early8:"Ya sa 8-ball a rami da wuri.",
+    e_left:"Abokin hamayya ya bar wasa.", e_disc:"Haɗin abokin hamayya ya katse.", e_forfeit:"Ya yi saranda.",
+    ov_you_win:"🏆 Ka ci nasara! {reason}", ov_wins:"🏆 {name} ya ci nasara! {reason}", ov_pot:"Ya ɗauki kyautar {pot} 🪙 — yanzu {bal} ({loser}: {lbal})",
+    rematch:"SAKE WASA DON {n} 🎲", menu:"MENU", wait_opp:"Ana jiran abokin hamayya…", opp_left:"Abokin hamayya ya tafi",
+    leave_q:"Za ka bar wasan? Za ka rasa kuɗin da ka sa.", leave:"Bar wasa", stay:"Zauna", restart_q:"Sake fara wasan?", player_n:"Ɗan wasa {n}",
+    equip:"Yi amfani", equipped:"✓ Ana amfani", power:"Ƙarfi", aim:"Nufi", spin:"Juyi", rar_common:"Na kowa", rar_rare:"Mai wuya", rar_epic:"Na musamman", lv:"Mataki",
+    online_title:"’Yan wasa a kan layi", online_none:"Babu wani a kan layi yanzu.", online_none2:"Gayyaci abokanka — sai ku yi wasa da juna!",
+    challenge:"Kalubalanci", in_match:"Yana wasa", stake:"Kuɗin da aka sa", waiting_for:"Ana jiran {name} ya karɓa…", challenges_you:"{name} yana ƙalubalantarka!",
+    accept:"Karɓa", decline:"Ƙi", declined:"An ƙi buƙatar ko an soke ta.", no_answer:"Bai amsa ba. Gwada wani ɗan wasa.",
+    share_more:"’Yan wasa da yawa = wasanni da yawa. Raba hanyar gayyatarka!",
+    promo_title:"Gayyata ka ci ₦5,000", ends_on:"Zai ƙare 25 Dis 2026", d:"kwanaki", h:"awanni", mi:"mintuna", s:"daƙiƙu", promo_ended:"Gasar ta ƙare",
+    rule1:"Raba hanyar gayyatarka ga abokai da kuma a shafukan sada zumunta.", rule2:"Aboki yana ƙidayuwa idan ya buɗe hanyarka ya yi wasa ɗaya a kan layi.",
+    rule3:"Samu abokai 20 don cika sandar zuwa 100%.", rule4:"Idan gasar ta ƙare, wanda ya fi yawan abokai (akalla 20) shi ne zai ci ₦5,000.",
+    your_progress:"Ci gabanka", friends_count:"Abokai {n} / {t} sun yi wasa", joined_n:"{n} sun buɗe hanyarka", rank_n:"Matsayi na #{n}", no_rank:"Ba a ba ka matsayi ba tukuna",
+    your_link:"Hanyar gayyatarka", copy:"Kwafa", copied:"An kwafi hanyar!", share:"Raba",
+    share_text:"Zo mu yi wasan {brand} tare! Ka shiga ta hanyata mu yi wasan pool:", leaderboard:"Waɗanda suka fi gayyata", you:"Kai",
+    no_board:"Babu kowa a jerin tukuna — ka zama na farko!", link_offline:"Haɗa da intanet don samun hanyarka.",
+    winner_is:"Mai nasara: {name} da abokai {n}", no_winner:"Babu wanda ya kai abokai 20, don haka babu mai nasara.", you_won:"🎉 Ka ci ₦5,000!",
+    claim_intro:"Aika bayanan asusunka. Za mu biya ka bayan mun tabbatar.", claim_sent:"Mun karɓi bayananka. Za a biya ka nan ba da jimawa ba.",
+    bank:"Sunan banki", acct_no:"Lambar asusu (lambobi 10)", acct_name:"Sunan asusu", phone:"Waya (ba dole ba)", send:"AIKA",
+    fix_details:"Gyara bayanai", sending:"Ana aikawa…", claim_ok:"An aika! Mun karɓi bayananka.", bad_acct:"Lambar asusu dole ta zama lambobi 10.",
+    claim_btn:"Aika bayanan asusu"
+  },
+  ig:{
+    by:"site na FABLOCK TEC", loading:"Ọ na-ebudata…", ready:"O dị njikere!", tap_start:"ZIPỤ ISI MEE KA Ọ BỊDỌ",
+    choose_lang:"Họrọ asụsụ gị", your_name:"Aha gị", name_hint:"Ndị ọzọ ga-ahụ aha a.", cont:"GỤNYE", back:"Laghachi",
+    settings:"Ntọala", install:"Wụnye", installed:"Etinyela ngwa a!",
+    install_ios:"Iji wụnye: pịa Share, mgbe ahụ họrọ “Add to Home Screen”.",
+    install_other:"Iji wụnye: mepee menu ihe nchọgharị gị họrọ “Install app” ma ọ bụ “Add to Home screen”.", close:"Mechie",
+    m_online:"Gbaa n’ịntanetị", m_nearby:"Ndị nọ n’ịntanetị", m_friends:"Gbaa site na koodu", m_bot:"Gbaa megide bot", m_train:"Mmega",
+    m_cues:"Osisi m", m_promo:"Merie ₦5,000", m_invite:"Kpọọ ndị enyi", sub_prize:"Kpọọ merie",
+    choose_room:"Họrọ ọnụ ụlọ", reward:"Ihe nrite", race:"Onye buru ụzọ rue {n}", cues_title:"Osisi gị",
+    searching:"Ana-achọ onye ị ga-agbasoro…", cancel:"Kagbuo", lets_go:"Ka anyị bido!", room_wait:"Ọnụ ụlọ {code} — ana-eche enyi gị…",
+    room_prompt:"Koodu ọnụ ụlọ", room_prompt_hint:"Unu abụọ ga-edepụta otu koodu (mkpụrụedemede ma ọ bụ ọnụọgụ 3 ruo 12).", ok:"Ọ dị mma",
+    no_server:"Edoghị sava", server_down:"Sava adịghị", no_opp:"Achọtaghị onye ị ga-agbasoro", unstable:"Netwọk adịghị ike…",
+    bot_fallback:"{why} — ị ga-agbaso bot", opp:"Onye mmegide", bot:"Bot CPU", rotate:"Tụgharịa ekwentị gị n’akụkụ (landscape) iji gbaa",
+    offline_err:"Netwọk adịghị. Nwaa ọzọ.",
+    cue:"OSISI", group:"Otu", solids:"Nke zuru ezu (1-7)", stripes:"Nke nwere ahịrị (9-15)",
+    ball_in_hand:"Bọl nọ n’aka gị — dọrọ bọl ọcha, mgbe ahụ kwenye.", confirm_btn:"KWENYE ▶",
+    power_title:"Dọrọ iji hazie ike — hapụ ka ị tọọ (igodo ọnụ na-arụ ọrụ ọzọ)",
+    spin_title:"Nchigharị bọl ọcha — dọrọ site n’etiti maka follow, draw na side spin", menu_btn:"Menu",
+    you_break:"Ọ bụ gị ga-ebido!", opp_break:"Onye mmegide na-ebido…", your_turn:"Ọ bụ oge gị",
+    st_break:"Oge {name} — bido!", st_foul:"Njehie — {reason} {name} nwere bọl n’aka.", st_again:"{name} tinyere bọl n’oghere — tọọ ọzọ!",
+    st_mixed:"Ngwakọta — oge {name} bụ.", st_none:"Enweghị bọl banyere n’oghere — oge {name} bụ.",
+    r_scratch:"Bọl ọcha banyere n’oghere — ọ laghachiri n’tebụl.", r_wrong:"I buru ụzọ kụọ otu na-ezighi ezi.", r_nocontact:"I metụghị bọl ọ bụla aka.",
+    e_legal8:"O tinyere 8-ball n’oghere n’ụzọ ziri ezi mgbe o hichara tebụl.", e_scratch8:"Bọl ọcha banyere n’oghere mgbe ọ na-etinye 8-ball.", e_early8:"O tinyere 8-ball n’oghere n’oge na-adịghị mma.",
+    e_left:"Onye mmegide hapụrụ egwuregwu.", e_disc:"Netwọk onye mmegide agbaghaala.", e_forfeit:"O nyefere.",
+    ov_you_win:"🏆 I meriri! {reason}", ov_wins:"🏆 {name} meriri! {reason}", ov_pot:"Ọ nwetara ego {pot} 🪙 — ugbu a ọ bụ {bal} ({loser}: {lbal})",
+    rematch:"GBAA ỌZỌ MAKA {n} 🎲", menu:"MENU", wait_opp:"Ana-eche onye mmegide…", opp_left:"Onye mmegide pụọla",
+    leave_q:"Ị chọrọ ịhapụ egwuregwu? I ga-efunahụ ego ị tinyere.", leave:"Hapụ", stay:"Nọdụ", restart_q:"Malite egwuregwu ọzọ?", player_n:"Onye egwu {n}",
+    equip:"Jiri ya", equipped:"✓ Ị na-eji ya", power:"Ike", aim:"Nrube", spin:"Nchigharị", rar_common:"Nke a na-ahụkarị", rar_rare:"Nke dị ụkọ", rar_epic:"Nke pụrụ iche", lv:"Ọkwa",
+    online_title:"Ndị nọ n’ịntanetị", online_none:"Enweghị onye ọzọ nọ n’ịntanetị ugbu a.", online_none2:"Kpọọ ndị enyi gị — ka unu na ibe unu gbaa!",
+    challenge:"Kpọ oku", in_match:"Ọ na-agba", stake:"Ego a tinyere", waiting_for:"Ana-eche ka {name} nabata…", challenges_you:"{name} na-akpọ gị oku!",
+    accept:"Nabata", decline:"Jụ", declined:"A jụrụ arịrịọ ahụ ma ọ bụ kagbuo ya.", no_answer:"Ọ zaghị. Nwaa onye ọzọ.",
+    share_more:"Ndị ọzọ pụtara egwuregwu ndị ọzọ. Kesaa njikọ nkpọ gị!",
+    promo_title:"Kpọọ merie ₦5,000", ends_on:"Ọ ga-ejedebe 25 Dec 2026", d:"ụbọchị", h:"awa", mi:"nkeji", s:"sekọnd", promo_ended:"Mkpọsa ahụ agwụla",
+    rule1:"Kesaa njikọ nkpọ gị n’ebe ndị enyi nọ na n’ọnụ ọgbụgba mmekọrịta.", rule2:"Enyi na-agụ mgbe ọ meghere njikọ gị ma gbaa otu egwuregwu n’ịntanetị.",
+    rule3:"Nweta ndị enyi 20 ka ogologo ahụ juru 100%.", rule4:"Mgbe mkpọsa ahụ gwụrụ, onye nwere ndị enyi kachasị (opekata mpe 20) ga-enweta ₦5,000.",
+    your_progress:"Ọganihu gị", friends_count:"Ndị enyi {n} / {t} agbaala", joined_n:"{n} meghere njikọ gị", rank_n:"Ọnọdụ #{n}", no_rank:"Anọbeghị n’ọnọdụ",
+    your_link:"Njikọ nkpọ gị", copy:"Detuo", copied:"Edetụọla njikọ ahụ!", share:"Kesaa",
+    share_text:"Bịa gbaa {brand} nwa m! Jiri njikọ m sonyere ka anyị gbaa pool:", leaderboard:"Ndị kpọrọ kachasị", you:"Gị",
+    no_board:"Onweghị onye n’ahịrị ma — bụrụ nke mbụ!", link_offline:"Jikọọ n’ịntanetị ka ị nweta njikọ gị.",
+    winner_is:"Onye meriri: {name} nwere ndị enyi {n}", no_winner:"Onweghị onye rutere ndị enyi 20, ya mere onweghị onye meriri.", you_won:"🎉 I meriri ₦5,000!",
+    claim_intro:"Zipu nkọwa akaụntụ gị. Anyị ga-akwụ gị mgbe anyị nyochara.", claim_sent:"Anatala nkọwa gị. A ga-akwụ gị n’oge na-adịghị anya.",
+    bank:"Aha ụlọ akụ", acct_no:"Nọmba akaụntụ (ọnụọgụ 10)", acct_name:"Aha akaụntụ", phone:"Ekwentị (ọ bụghị ihe ị ga-eme)", send:"ZIPỤ",
+    fix_details:"Gbanwee nkọwa", sending:"Na-ezipụ…", claim_ok:"Ezipụla! Anatala nkọwa gị.", bad_acct:"Nọmba akaụntụ ga-abụ ọnụọgụ 10.",
+    claim_btn:"Zipu nkọwa akaụntụ"
+  }
+  };
+  let LANG = 'en';
+  function t(k, v){
+    let s = (I18N[LANG] && I18N[LANG][k]);
+    if(s === undefined) s = I18N.en[k];
+    if(s === undefined) s = k;
+    if(v) s = s.replace(/\{(\w+)\}/g, (m, n)=> v[n] !== undefined ? v[n] : m);
+    return s;
+  }
+  function applyI18n(){
+    document.querySelectorAll('[data-i18n]').forEach(e=>{ e.textContent = t(e.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-title]').forEach(e=>{ e.title = t(e.dataset.i18nTitle); });
+    document.documentElement.lang = ({pcm:'en-NG'})[LANG] || LANG;
+  }
+  (function pickInitialLang(){
+    let saved = null;
+    try{ saved = localStorage.getItem('fp_lang'); }catch(e){}
+    if(saved && I18N[saved]){ LANG = saved; return; }
+    const nav = String(navigator.language || 'en').toLowerCase().slice(0,2);
+    if(I18N[nav]) LANG = nav;
+  })();
+
+  // ================= LANDSCAPE FIT =================
+  // sizes the table to the biggest 1000:520 box that fits the middle cell of
+  // the stage (between the cue rack and the power/spin column)
+  function fitTable(){
+    const area = document.getElementById('tableArea');
+    const shell = document.getElementById('tableShell');
+    const cv = document.getElementById('table');
+    if(!area || !shell || !cv || !area.clientWidth || !area.clientHeight) return;
+    const cs = getComputedStyle(shell);
+    const padH = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const ratio = cv.width / cv.height;
+    const w = Math.max(160, Math.min(area.clientWidth, (area.clientHeight - padV) * ratio + padH));
+    shell.style.width = Math.floor(w) + 'px';
+  }
+  new ResizeObserver(fitTable).observe(document.getElementById('tableArea'));
+  window.addEventListener('resize', fitTable);
+  window.addEventListener('orientationchange', ()=> setTimeout(fitTable, 250));
+
+  // on touch devices, going fullscreen from a tap lets us lock landscape
+  function tryEnterFullscreen(){
+    try{
+      if(!window.matchMedia('(pointer:coarse)').matches) return;
+      const el = document.documentElement;
+      if(!document.fullscreenElement && el.requestFullscreen){
+        Promise.resolve(el.requestFullscreen({navigationUI:'hide'}))
+          .then(()=>{ if(screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); })
+          .catch(()=>{});
+      }
+    } catch(e){}
+  }
+
+  // ================= FABLOCK POOL shell + online play =================
+  // (replaces the old multiplayer block; backend = the Floot app, endpoints /_api/pool/*)
+  const $ = id => document.getElementById(id);
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+  // extra strings (every language falls back to English when a key is missing)
+  (function(){
+    const X = {
+      en:{free:'Free', friendly_room:'Friendly match'},
+      fr:{free:'Gratuit', friendly_room:'Match amical'},
+      pcm:{free:'Free', friendly_room:'Friendly match'},
+      yo:{free:'Ọ̀fẹ́', friendly_room:'Ìdíje ọ̀rẹ́'},
+      ha:{free:'Kyauta', friendly_room:'Wasan abokantaka'},
+      ig:{free:'N’efu', friendly_room:'Egwuregwu enyi'},
+    };
+    Object.keys(X).forEach(l=> Object.assign(I18N[l], X[l]));
+  })();
+
+  // ---------- screen navigation ----------
+  let CUR_SCREEN = 'screenSplash';
+  function showScreen(id){
+    const prev = CUR_SCREEN;
+    CUR_SCREEN = id;
+    document.querySelectorAll('.screen').forEach(s=> s.classList.toggle('active', s.id===id));
+    if(id==='screenGame') requestAnimationFrame(fitTable);
+    if(id==='screenOnline'){ onlineSig=''; renderWagerChips(); renderOnline(); kickPresence(); }
+    if(id==='screenPromo'){ renderPromo(); loadPromo(); startCountdown(); } else if(prev==='screenPromo'){ stopCountdown(); }
+  }
+
+  // ================= SETTINGS / IDENTITY =================
+  const DEFAULT_API = 'https://fabsocialmeta.floot.app';
+  const API_BASE = (function(){
+    try{
+      const q = new URLSearchParams(location.search).get('api');
+      if(q && /^https?:\/\//.test(q)) return q.replace(/\/+$/,'');
+    }catch(e){}
+    return DEFAULT_API;
+  })();
+
+  let MY_NAME = lsGet('fp_name') || lsGet('pool2026_name') || '';
+  let REF = lsGet('fp_ref') || '';
+  (function captureUrlParams(){
+    try{
+      const sp = new URLSearchParams(location.search);
+      const r = sp.get('ref');
+      if(r && /^[A-Za-z0-9]{3,12}$/.test(r) && !REF){ REF = r; lsSet('fp_ref', r); }
+      if(sp.has('ref') || sp.has('api')) history.replaceState(null, '', location.pathname + location.hash);
+    }catch(e){}
+  })();
+
+  function myPlayerId(){
+    let id = lsGet('pool2026_pid');
+    if(!id){
+      id = 'p' + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      lsSet('pool2026_pid', id);
+    }
+    return id;
+  }
+  function applyMyName(){
+    $('menuName').textContent = MY_NAME;
+    $('vsMyName').textContent = MY_NAME;
+    if(!NET.on) $('p1name').textContent = MY_NAME;
+  }
+  function defaultName(){ return 'Player' + (100 + Math.floor(Math.random()*900)); }
+
+  // text/plain keeps these "simple" cross-origin requests (no CORS preflight)
+  async function api(path, body, timeoutMs){
+    const ctl = ('AbortController' in window) ? new AbortController() : null;
+    const to = ctl ? setTimeout(()=> ctl.abort(), timeoutMs || 9000) : null;
+    try{
+      const r = await fetch(API_BASE + '/_api/pool/' + path, {
+        method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body), signal: ctl ? ctl.signal : undefined,
+      });
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      return j;
+    } finally { if(to) clearTimeout(to); }
+  }
+
+  // ---------- small UI helpers: toast + modal (no alert/confirm/prompt) ----------
+  let toastTimer = null;
+  function toast(msg, ms){
+    const el = $('toast');
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>{ el.hidden = true; }, ms || 2600);
+  }
+  // uiModal({title, body, input:{value,placeholder,max}, yes, no(false = hide), alt:{label,value}})
+  // resolves: true | false | input text | alt value
+  function uiModal(o){
+    return new Promise(resolve=>{
+      const m = $('modal'), inp = $('modalInput'), yes = $('modalYes'), no = $('modalNo'), alt = $('modalAlt');
+      $('modalTitle').textContent = o.title || '';
+      $('modalTitle').hidden = !o.title;
+      $('modalBody').textContent = o.body || '';
+      inp.hidden = !o.input;
+      if(o.input){ inp.value = o.input.value || ''; inp.placeholder = o.input.placeholder || ''; inp.maxLength = o.input.max || 40; }
+      yes.textContent = o.yes || t('ok');
+      no.hidden = (o.no === false); no.textContent = o.no || t('cancel');
+      alt.hidden = !o.alt; if(o.alt) alt.textContent = o.alt.label;
+      m.hidden = false;
+      if(o.input) setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 50);
+      function done(v){
+        m.hidden = true;
+        yes.onclick = no.onclick = alt.onclick = null; inp.onkeydown = null;
+        resolve(v);
+      }
+      yes.onclick = ()=> done(o.input ? inp.value : true);
+      no.onclick = ()=> done(o.input ? null : false);
+      alt.onclick = ()=> done(o.alt ? o.alt.value : false);
+      inp.onkeydown = e=>{ if(e.key==='Enter') yes.onclick(); else if(e.key==='Escape') no.onclick(); };
+    });
+  }
+
+  // ================= MATCH NETWORK STATE =================
+  const NET = {
+    on:false, matched:false, ready:false, roomId:null, seat:1, after:0, oppName:'',
+    timer:null, busy:false, fails:0, city:null, isFriends:false, searchStart:0,
+    cancelled:false, queue:[], pendingSnap:null, replayRunning:false, rematch:{1:false,2:false},
+  };
+  let CHAL = null; // my outgoing challenge: {inviteId, toName}
+
+  // status line is stored as a key so each player sees it in their own language
+  let STATUS = null;
+  function seatName(n){ const e = $('p'+n+'name'); return (e && e.textContent) || t('player_n',{n}); }
+  function renderStatus(){
+    const el = $('statusMsg');
+    if(!STATUS){ el.textContent = ''; return; }
+    el.textContent = t(STATUS.k, {name: STATUS.seat ? seatName(STATUS.seat) : '', reason: STATUS.r ? t(STATUS.r) : ''});
+  }
+  function setStatusK(k, seat, r){ STATUS = {k, seat, r}; renderStatus(); }
+
+  function netSend(type, payload){
+    if(!NET.on || !NET.roomId) return;
+    api('send', {roomId:NET.roomId, playerId:myPlayerId(), type, payload:payload||{}}).catch(()=>{ NET.fails++; });
+  }
+  function isMyTurn(){ return !NET.on || state.currentPlayer === NET.seat; }
+
+  function stopNet(){
+    clearInterval(NET.timer);
+    Object.assign(NET, {on:false, matched:false, ready:false, roomId:null, timer:null, busy:false, fails:0,
+      cancelled:false, queue:[], pendingSnap:null, replayRunning:false, rematch:{1:false,2:false}});
+  }
+  function startPolling(){
+    if(NET.timer) return;
+    NET.timer = setInterval(pollOnce, 800);
+    pollOnce();
+  }
+
+  function challengeEnded(msgKey){
+    CHAL = null;
+    stopNet();
+    toast(t(msgKey), 3200);
+    showScreen('screenOnline');
+  }
+
+  async function pollOnce(){
+    if(!NET.on || NET.busy || !NET.roomId) return;
+    NET.busy = true;
+    try{
+      const j = await api('poll', {roomId:NET.roomId, playerId:myPlayerId(), after:NET.after});
+      if(!NET.on) return;
+      NET.fails = 0;
+      NET.after = j.last;
+      if(j.opponentName) NET.oppName = j.opponentName;
+      if(!NET.matched){
+        if(j.status === 'playing') onlineMatched(NET.city, j.opponentName);
+        else if(CHAL && j.status === 'finished') challengeEnded('declined');
+        else if(CHAL && Date.now() - NET.searchStart > 62000){
+          api('invite', {action:'cancel', playerId:myPlayerId(), inviteId:CHAL.inviteId}).catch(()=>{});
+          challengeEnded('no_answer');
+        }
+        else if(!NET.isFriends && Date.now() - NET.searchStart > 40000) fallbackToBot(NET.city, 'no_opp');
+      } else {
+        j.events.forEach(handleNetEvent);
+        if(!state.gameOver && j.opponentIdleSec != null && j.opponentIdleSec > 30){
+          endGame(NET.seat, 'e_disc');
+        }
+      }
+    } catch(e){
+      NET.fails++;
+      if(NET.matched && NET.fails === 4) setStatusK('unstable');
+      if(!NET.matched && NET.fails > 5){
+        if(CHAL) challengeEnded('server_down'); else fallbackToBot(NET.city, 'server_down');
+      }
+    } finally { NET.busy = false; }
+  }
+
+  async function startOnlineSearch(city){
+    prepareMatchScreen();
+    $('matchCancelBtn').style.display = '';
+    NET.city = city;
+    NET.isFriends = (pendingMode === 'friends');
+    if(!API_BASE){ fallbackToBot(city, 'no_server'); return; }
+    let code = null;
+    if(NET.isFriends){
+      const v = await uiModal({title:t('m_friends'), body:t('room_prompt_hint'), input:{placeholder:t('room_prompt'), max:12}});
+      code = String(v || '').replace(/[^A-Za-z0-9]/g,'').slice(0,12);
+      if(NET.cancelled) return;
+      if(code.length < 3){ showScreen('screenLobby'); return; }
+      $('matchText').textContent = t('room_wait',{code:code.toUpperCase()});
+    }
+    try{
+      const body = {playerId:myPlayerId(), name:MY_NAME, wager:city.entry};
+      if(code) body.code = code;
+      const j = await api('join', body);
+      if(NET.cancelled){ return; }
+      NET.on = true; NET.roomId = j.roomId; NET.seat = j.seat; NET.after = 0;
+      NET.oppName = j.opponentName || ''; NET.searchStart = Date.now(); NET.fails = 0;
+      startPolling();
+      if(j.status === 'playing') onlineMatched(city, j.opponentName);
+    } catch(e){
+      fallbackToBot(city, 'server_down');
+    }
+  }
+
+  function onlineMatched(city, oppName){
+    if(NET.matched) return;
+    NET.matched = true;
+    CHAL = null;
+    if(oppName) NET.oppName = oppName;
+    pendingOpponent = {name:NET.oppName || t('opp'), flag:'🌍', rating:1500};
+    state.vsBot = false;
+    state.balance = {1:1500, 2:1500};
+    state.balance[NET.seat] = profile.coins;
+    $('matchCancelBtn').style.display = 'none';
+    runIntro(city);
+  }
+
+  function fallbackToBot(city, whyKey){
+    if(NET.roomId && NET.on) netSend('leave', {});
+    stopNet();
+    state.vsBot = true; state.botPlayer = 2;
+    state.balance = {1:profile.coins, 2:1500};
+    pendingOpponent = {name:t('bot'), flag:'🤖', rating:1400};
+    $('matchCancelBtn').style.display = 'none';
+    $('matchText').textContent = t('bot_fallback',{why:t(whyKey)});
+    setTimeout(()=> runIntro(city), 900);
+  }
+
+  // ---- incoming events from the opponent ----
+  function handleNetEvent(ev){
+    if(!NET.ready){ NET.queue.push(ev); return; }
+    const p = ev.payload || {};
+    if(ev.type === 'place'){
+      const cue = balls.find(b=>b.id==='cue');
+      cue.x = p.x; cue.y = p.y; cue.potted = false; cue.vx = 0; cue.vy = 0;
+      setBallInHand(false);
+      drawTable();
+    } else if(ev.type === 'shot'){
+      runReplay(p);
+    } else if(ev.type === 'state'){
+      if(ballsMoving() || NET.replayRunning) NET.pendingSnap = p; else applySnap(p);
+    } else if(ev.type === 'rematch'){
+      NET.rematch[ev.seat] = true;
+      checkRematch();
+    } else if(ev.type === 'leave'){
+      if(!state.gameOver) endGame(NET.seat, 'e_left');
+      else {
+        const b = $('restartBtn2');
+        b.disabled = true; b.textContent = t('opp_left');
+      }
+    }
+  }
+
+  // the opponent's shot is replayed locally with the exact speed/spin they
+  // used; their authoritative 'state' event then snaps every ball into place
+  function runReplay(p){
+    const cue = balls.find(b=>b.id==='cue');
+    if(typeof p.cx === 'number'){ cue.x = p.cx; cue.y = p.cy; }
+    cue.potted = false;
+    state.aimAngle = p.angle;
+    state.ballInHand = false;
+    setBallInHand(false);
+    state.replay = true;
+    NET.replayRunning = true;
+    applyShotImpulse(p.angle, 0, {speed:p.speed, maxSpin:p.maxSpin, sx:p.sx, sy:p.sy});
+  }
+
+  function snapshotForNet(){
+    return {
+      balls: balls.map(b=>({id:b.id, x:+b.x.toFixed(2), y:+b.y.toFixed(2), p:b.potted})),
+      cp: state.currentPlayer, groups: state.groups, fb: state.firstBreak, bih: state.ballInHand,
+      st: STATUS,
+      over: state.gameOver ? {winner:state.winner, reason:state.overReason || ''} : null,
+    };
+  }
+
+  function applySnap(s){
+    s.balls.forEach(sb=>{
+      const b = balls.find(x=>x.id===sb.id);
+      if(!b) return;
+      b.x = sb.x; b.y = sb.y; b.potted = !!sb.p; b.vx = 0; b.vy = 0;
+    });
+    state.currentPlayer = s.cp;
+    state.groups = s.groups;
+    state.firstBreak = s.fb;
+    setBallInHand(!!s.bih);
+    STATUS = s.st || null; renderStatus();
+    if(isMyTurn() && !s.bih && !s.over){
+      state.aimAngle = defaultAimAngle();
+      showTurnBanner(t('your_turn'));
+    }
+    updateHUD();
+    drawTable();
+    if(s.over && !state.gameOver) endGame(s.over.winner, s.over.reason);
+  }
+
+  function checkRematch(){
+    if(NET.rematch[1] && NET.rematch[2]){
+      NET.rematch = {1:false, 2:false};
+      restartGame();
+      showTurnBanner(isMyTurn() ? t('you_break') : t('opp_break'));
+    }
+  }
+  function onRematchClick(){
+    if(!NET.on){ restartGame(); return; }
+    NET.rematch[NET.seat] = true;
+    const b = $('restartBtn2');
+    b.disabled = true; b.textContent = t('wait_opp');
+    netSend('rematch', {});
+    checkRematch();
+  }
+
+  function leaveGame(){
+    if(NET.on) netSend('leave', {});
+    stopNet();
+    $('overlay').classList.remove('show');
+    showScreen('screenMenu');
+    renderProfileStats();
+    kickPresence();
+  }
+  async function onGameGear(){
+    if(NET.on){
+      const ok = await uiModal({title:t('leave'), body:t('leave_q'), yes:t('leave'), no:t('stay')});
+      if(ok){
+        if(!state.gameOver) endGame(NET.seat===1?2:1, 'e_forfeit');
+        leaveGame();
+      }
+    } else {
+      const v = await uiModal({body:t('restart_q'), alt:{label:t('menu'), value:'menu'}});
+      if(v === 'menu') leaveGame(); else if(v === true) restartGame();
+    }
+  }
+  $('exitBtn').addEventListener('click', leaveGame);
+  $('matchCancelBtn').addEventListener('click', ()=>{
+    const wasChal = CHAL;
+    NET.cancelled = true;
+    if(wasChal){
+      api('invite', {action:'cancel', playerId:myPlayerId(), inviteId:wasChal.inviteId}).catch(()=>{});
+      CHAL = null;
+    }
+    if(NET.on && NET.roomId) netSend('leave', {});
+    stopNet();
+    NET.cancelled = true; // a join still in flight must not start a match
+    showScreen(wasChal ? 'screenOnline' : 'screenLobby');
+  });
+
+  // ================= ROOMS / CITIES =================
+  const cities = [
+    {id:'vienna', name:'Vienna Romantic Bar', reward:95000, trophies:120, entry:150,
+      rule:{ball:'8', race:3}, bg:'linear-gradient(160deg,#3a1f4d,#1a0d2b)'},
+    {id:'barcelona', name:'Barcelona Beach Club', reward:150000, trophies:200, entry:300,
+      rule:{ball:'8', race:5}, bg:'linear-gradient(160deg,#0d3b4d,#08202b)'},
+    {id:'amsterdam', name:'Amsterdam Mansion', reward:220000, trophies:300, entry:500,
+      rule:{ball:'9', race:3}, bg:'linear-gradient(160deg,#3b2a0d,#211708)'},
+  ];
+  function cityForWager(w){
+    return cities.find(c=>c.entry===w) ||
+      {id:'friendly', name:t('friendly_room'), reward:0, trophies:0, entry:w, rule:{ball:'8', race:3}};
+  }
+  function formatK(n){ return n>=1000 ? Math.round(n/1000)+'k' : String(n); }
+  function ruleText(r){ return t(r.ball==='9' ? 'ball9' : 'ball8') + ' · ' + t('race',{n:r.race}); }
+  function rarityText(r){
+    const m = String(r).match(/^(\w+)\s*·\s*Lv\s*(\d+)/);
+    if(!m) return r;
+    return t('rar_' + m[1].toLowerCase()) + ' · ' + t('lv') + ' ' + m[2];
+  }
+
+  // ---------- persistent profile (coins/trophies survive a reload via localStorage) ----------
+  const PROFILE_KEY = 'pool2026_profile';
+  function loadProfile(){
+    try{
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if(raw){
+        const p = JSON.parse(raw);
+        if(typeof p.coins==='number' && typeof p.trophies==='number') return {coins:p.coins, trophies:p.trophies, cash:p.cash||0};
+      }
+    } catch(e){}
+    return { coins:1500, trophies:0, cash:0 };
+  }
+  function saveProfile(){ lsSet(PROFILE_KEY, JSON.stringify(profile)); }
+  let profile = loadProfile();
+  function renderProfileStats(){
+    $('statTrophies').textContent = profile.trophies.toLocaleString();
+    $('statCoins').textContent = profile.coins.toLocaleString();
+  }
+
+  function renderCityCarousel(){
+    const el = $('cityCarousel');
+    el.innerHTML = '';
+    cities.forEach(city=>{
+      const card = document.createElement('div');
+      card.className = 'city-card';
+      card.style.background = city.bg;
+      card.innerHTML = `
+        <div class="city-badges">
+          <span class="badge reward">${t('reward')}: ${formatK(city.reward)}</span>
+        </div>
+        <div class="city-name">${city.name}</div>
+        <div class="city-badges">
+          <span class="badge trophy">🏆 ${city.trophies}</span>
+          <span class="badge entry">🪙 ${city.entry}</span>
+          <span class="badge">${ruleText(city.rule)}</span>
+        </div>
+      `;
+      card.addEventListener('click', ()=> startMatchmaking(city));
+      el.appendChild(card);
+    });
+  }
+
+  let pendingOpponent = { name:'Okuneva', flag:'🇺🇸', rating:1495 };
+  let pendingMode = '1v1';
+
+  function prepareMatchScreen(){
+    showScreen('screenMatch');
+    $('matchSpinner').style.display = 'flex';
+    $('vsBanner').hidden = true;
+    $('goBanner').classList.remove('show');
+    $('matchText').textContent = t('searching');
+    $('matchCancelBtn').style.display = 'none';
+  }
+
+  function runIntro(city){
+    setTimeout(()=>{
+      $('matchSpinner').style.display = 'none';
+      $('vsBanner').hidden = false;
+      $('vsOpponentName').textContent = pendingOpponent.name;
+      $('vsOpponentFlag').textContent = pendingOpponent.flag;
+      const coinEl = $('vsCoin');
+      const target = city.entry*2;
+      let shown = 0;
+      const step = Math.max(1, Math.round(target/20));
+      coinEl.textContent = '🪙 0';
+      const timer = setInterval(()=>{
+        shown = Math.min(target, shown+step);
+        coinEl.textContent = '🪙 ' + shown;
+        if(shown>=target) clearInterval(timer);
+      }, 30);
+    }, 1400);
+    setTimeout(()=>{ $('goBanner').classList.add('show'); }, 2800);
+    setTimeout(()=>{ startMatch(city); }, 3800);
+  }
+
+  function startMatchmaking(city){
+    state.wager = city.entry;
+    state.botPlayer = 2;
+    stopNet();
+    CHAL = null;
+    tryEnterFullscreen();
+    state.vsBot = (pendingMode === 'bot');
+    // 1v1 and "friends" are real online matches; bot and training stay local
+    if(pendingMode === '1v1' || pendingMode === 'friends'){ startOnlineSearch(city); return; }
+    pendingOpponent = state.vsBot
+      ? { name:t('bot'), flag:'🤖', rating:1400 }
+      : { name:'Okuneva', flag:'🇺🇸', rating:1495 };
+    prepareMatchScreen();
+    runIntro(city);
+  }
+
+  function startMatch(city){
+    if(NET.on){
+      $('p1name').textContent = NET.seat===1 ? MY_NAME : NET.oppName;
+      $('p2name').textContent = NET.seat===2 ? MY_NAME : NET.oppName;
+      $('p2flag').textContent = '🌍';
+    } else {
+      $('p1name').textContent = MY_NAME;
+      $('p2name').textContent = pendingOpponent.name;
+      $('p2flag').textContent = pendingOpponent.flag;
+      $('p2rating').textContent = pendingOpponent.rating;
+    }
+    restartGame();
+    showScreen('screenGame');
+    updateEquippedCueMsg();
+    if(NET.on){
+      NET.ready = true;
+      NET.queue.splice(0).forEach(handleNetEvent);
+    }
+    showTurnBanner(isMyTurn() ? t('you_break') : t('opp_break'));
+    requestAnimationFrame(fitTable);
+  }
+
+  // ================= PRESENCE: who is online + challenges =================
+  const ME = {refCode:'', online:[], ok:false};
+  let STARTED = false, presenceTimer = null, onlineSig = '';
+  let WAGER = 150;
+  const WAGERS = [0, 150, 300, 500];
+  function isBusy(){ return CUR_SCREEN==='screenGame' || CUR_SCREEN==='screenMatch'; }
+
+  async function presenceTick(){
+    clearTimeout(presenceTimer);
+    try{
+      if(STARTED && API_BASE && !document.hidden){
+        const j = await api('presence', {playerId:myPlayerId(), name:MY_NAME, busy:isBusy(), list:CUR_SCREEN==='screenOnline', ref:REF || undefined}, 7000);
+        ME.refCode = j.refCode; ME.online = j.online || []; ME.ok = true;
+        handleInvites(j.invites || []);
+        if(CUR_SCREEN==='screenOnline') renderOnline();
+        if(CUR_SCREEN==='screenPromo') renderLink();
+      }
+    }catch(e){ ME.ok = false; }
+    const gap = CUR_SCREEN==='screenOnline' ? 4000 : (isBusy() ? 20000 : 7000);
+    presenceTimer = setTimeout(presenceTick, gap);
+  }
+  function kickPresence(){ if(STARTED) presenceTick(); }
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) kickPresence(); });
+  window.addEventListener('online', kickPresence);
+
+  function renderWagerChips(){
+    const box = $('wagerPick');
+    box.textContent = '';
+    WAGERS.forEach(w=>{
+      const b = document.createElement('button');
+      b.className = 'chip' + (w===WAGER ? ' on' : '');
+      b.textContent = w===0 ? t('free') : '🪙 ' + w;
+      b.addEventListener('click', ()=>{ WAGER = w; renderWagerChips(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderOnline(){
+    const rows = ME.online;
+    $('onlineCount').textContent = rows.length;
+    const sig = rows.map(r=>r.refCode+'|'+r.name+'|'+r.busy).join(';') + '#' + LANG + (CHAL ? 'c' : '');
+    if(sig === onlineSig) return;
+    onlineSig = sig;
+    const list = $('onlineList');
+    list.textContent = '';
+    if(!rows.length){
+      const e = document.createElement('div'); e.className = 'empty';
+      const ic = document.createElement('div'); ic.className = 'empty-ic'; ic.textContent = '📡';
+      const a = document.createElement('div'); a.textContent = t('online_none'); a.style.fontWeight = '800';
+      const b = document.createElement('div'); b.textContent = t('online_none2'); b.className = 'hint';
+      e.append(ic, a, b); list.appendChild(e);
+      return;
+    }
+    rows.forEach(r=>{
+      const row = document.createElement('div'); row.className = 'pl-row';
+      const av = document.createElement('div'); av.className = 'pl-av'; av.textContent = '🧑';
+      const nm = document.createElement('div'); nm.className = 'pl-name'; nm.textContent = r.name;
+      const dot = document.createElement('div'); dot.className = 'pl-dot' + (r.busy ? ' busy' : '');
+      const st = document.createElement('div'); st.className = 'pl-state'; st.textContent = r.busy ? t('in_match') : '';
+      const btn = document.createElement('button'); btn.className = 'ov-btn small'; btn.textContent = t('challenge');
+      btn.disabled = !!r.busy;
+      btn.addEventListener('click', ()=> challenge(r));
+      row.append(av, nm, dot, st, btn);
+      list.appendChild(row);
+    });
+  }
+
+  async function challenge(r){
+    if(CHAL || NET.on) return;
+    const city = cityForWager(WAGER);
+    try{
+      const j = await api('invite', {action:'send', playerId:myPlayerId(), toCode:r.refCode, wager:WAGER});
+      CHAL = {inviteId:j.inviteId, toName:j.toName || r.name};
+      stopNet();
+      Object.assign(NET, {on:true, roomId:j.roomId, seat:j.seat || 1, after:0, oppName:j.toName || r.name,
+        searchStart:Date.now(), fails:0, city, isFriends:true});
+      state.wager = city.entry; state.botPlayer = 2; state.vsBot = false;
+      tryEnterFullscreen();
+      prepareMatchScreen();
+      $('matchText').textContent = t('waiting_for',{name:CHAL.toName});
+      $('matchCancelBtn').style.display = '';
+      startPolling();
+    }catch(e){
+      CHAL = null;
+      toast(e.message || t('server_down'), 3200);
+    }
+  }
+
+  // ---- invitation toast (someone challenges me) ----
+  let shownInvite = null, inviteTimer = null;
+  function hideInvite(){
+    $('inviteToast').hidden = true; shownInvite = null;
+    clearInterval(inviteTimer); inviteTimer = null;
+  }
+  function handleInvites(list){
+    if(isBusy() || !list.length){ if(shownInvite) hideInvite(); return; }
+    const inv = list[0];
+    if(shownInvite && shownInvite.id === inv.id) return;
+    shownInvite = inv;
+    let left = Math.max(1, 60 - (inv.ageSec || 0));
+    $('itText').textContent = t('challenges_you',{name:inv.fromName});
+    $('itSub').textContent = inv.wager > 0 ? '🪙 ' + inv.wager : t('free');
+    $('itYes').textContent = t('accept'); $('itNo').textContent = t('decline');
+    const bar = $('itBar');
+    bar.style.transition = 'none'; bar.style.width = (left/60*100) + '%';
+    $('inviteToast').hidden = false;
+    clearInterval(inviteTimer);
+    inviteTimer = setInterval(()=>{
+      left--;
+      if(left <= 0){ hideInvite(); return; }
+      bar.style.transition = 'width 1s linear'; bar.style.width = (left/60*100) + '%';
+    }, 1000);
+    try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){}
+  }
+  async function respondInvite(accept){
+    const inv = shownInvite;
+    if(!inv) return;
+    hideInvite();
+    try{
+      const j = await api('invite', {action:'respond', playerId:myPlayerId(), inviteId:inv.id, accept});
+      if(!accept) return;
+      const city = cityForWager(j.wager != null ? j.wager : inv.wager);
+      stopNet();
+      CHAL = null;
+      Object.assign(NET, {on:true, roomId:j.roomId, seat:j.seat || 2, after:0, oppName:j.opponentName || inv.fromName,
+        searchStart:Date.now(), fails:0, city, isFriends:true});
+      state.wager = city.entry; state.botPlayer = 2; state.vsBot = false;
+      tryEnterFullscreen();
+      prepareMatchScreen();
+      startPolling();
+      onlineMatched(city, NET.oppName);
+    }catch(e){
+      toast(e.message || t('declined'), 3200);
+    }
+  }
+  $('itYes').addEventListener('click', ()=> respondInvite(true));
+  $('itNo').addEventListener('click', ()=> respondInvite(false));
+
+  // ================= INVITE LINK + SHARE =================
+  function siteBase(){
+    const p = location.pathname.replace(/index\.html$/,'');
+    return location.origin + p;
+  }
+  function myCode(){ return (PROMO && PROMO.me && PROMO.me.refCode) || ME.refCode || ''; }
+  function inviteLink(){ const c = myCode(); return c ? siteBase() + '?ref=' + c : ''; }
+  function shareText(){ return t('share_text',{brand:BRAND}); }
+
+  async function copyLink(){
+    const link = inviteLink();
+    if(!link){ toast(t('link_offline')); return; }
+    let ok = false;
+    try{ await navigator.clipboard.writeText(link); ok = true; }catch(e){}
+    if(!ok){
+      try{ const i = $('linkBox'); i.focus(); i.select(); ok = document.execCommand('copy'); }catch(e){}
+    }
+    toast(ok ? t('copied') : link);
+  }
+  async function shareNow(){
+    const link = inviteLink();
+    if(!link){ kickPresence(); showScreen('screenPromo'); return; }
+    if(navigator.share){
+      try{ await navigator.share({title:BRAND, text:shareText(), url:link}); return; }catch(e){ if(e && e.name==='AbortError') return; }
+    }
+    showScreen('screenPromo');
+  }
+  function renderLink(){
+    const link = inviteLink();
+    $('linkBox').value = link || t('link_offline');
+    const row = $('shareRow');
+    const key = link + '|' + LANG;
+    if(row.dataset.key === key) return;
+    row.dataset.key = key;
+    row.textContent = '';
+    if(!link) return;
+    const txt = shareText();
+    const mk = (cls, label, href)=>{
+      const a = document.createElement('a'); a.className = 'share-btn ' + cls; a.textContent = label;
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+    };
+    if(navigator.share){
+      const b = document.createElement('button'); b.className = 'share-btn'; b.textContent = '↗ ' + t('share');
+      b.addEventListener('click', shareNow); row.appendChild(b);
+    }
+    const e = encodeURIComponent;
+    row.appendChild(mk('wa', 'WhatsApp', 'https://wa.me/?text=' + e(txt + ' ' + link)));
+    row.appendChild(mk('tg', 'Telegram', 'https://t.me/share/url?url=' + e(link) + '&text=' + e(txt)));
+    row.appendChild(mk('fb', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + e(link)));
+    row.appendChild(mk('xx', 'X', 'https://twitter.com/intent/tweet?text=' + e(txt) + '&url=' + e(link)));
+  }
+
+  // ================= PROMO PAGE =================
+  let PROMO = null, promoSkew = 0, cdTimer = null;
+  async function loadPromo(){
+    if(!API_BASE) return;
+    try{
+      const j = await api('promo', {playerId:myPlayerId()});
+      PROMO = j;
+      promoSkew = new Date(j.serverNow).getTime() - Date.now();
+      if(j.me && j.me.refCode) ME.refCode = j.me.refCode;
+      renderPromo();
+    }catch(e){ renderPromo(); }
+  }
+  function startCountdown(){ stopCountdown(); tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
+  function stopCountdown(){ clearInterval(cdTimer); cdTimer = null; }
+  function tickCountdown(){
+    const end = PROMO ? new Date(PROMO.endsAt).getTime() : new Date('2026-12-25T23:59:59+01:00').getTime();
+    let ms = end - (Date.now() + promoSkew);
+    const over = ms <= 0 || (PROMO && PROMO.ended);
+    if(ms < 0) ms = 0;
+    const s = Math.floor(ms/1000);
+    const p2 = n => String(n).padStart(2,'0');
+    $('cdD').textContent = Math.floor(s/86400);
+    $('cdH').textContent = p2(Math.floor(s%86400/3600));
+    $('cdM').textContent = p2(Math.floor(s%3600/60));
+    $('cdS').textContent = p2(s%60);
+    if(over && PROMO && !PROMO.ended){ PROMO.ended = true; loadPromo(); }
+  }
+  function renderPromo(){
+    const P = PROMO, me = P && P.me;
+    const pct = me ? Math.min(100, me.percent) : 0;
+    $('pBar').style.width = pct + '%';
+    $('pPct').textContent = pct + '%';
+    const target = P ? P.target : 20;
+    $('pFriends').textContent = t('friends_count',{n: me ? me.referrals : 0, t: target});
+    $('pJoined').textContent = t('joined_n',{n: me ? me.joined : 0});
+    $('pRank').textContent = (me && me.rank) ? t('rank_n',{n:me.rank}) : t('no_rank');
+    renderLink();
+
+    // ended state
+    const note = $('endedNote'), area = $('claimArea');
+    area.textContent = '';
+    if(P && P.ended){
+      note.hidden = false;
+      note.textContent = t('promo_ended') + '. ' + (P.winner ? t('winner_is',{name:P.winner.name, n:P.winner.referrals}) : t('no_winner'));
+      if(P.iAmWinner){
+        const w = document.createElement('div'); w.className = 'pc-title'; w.textContent = t('you_won'); area.appendChild(w);
+        if(P.claimed){
+          const c = document.createElement('div'); c.className = 'pc-line dim'; c.textContent = t('claim_sent'); area.appendChild(c);
+        }
+        const b = document.createElement('button'); b.className = 'ov-btn small';
+        b.textContent = P.claimed ? t('fix_details') : t('claim_btn');
+        b.addEventListener('click', openClaim); area.appendChild(b);
+      }
+    } else { note.hidden = true; }
+
+    // leaderboard (names are inserted as text)
+    const list = $('boardList');
+    list.textContent = '';
+    const top = (P && P.top) || [];
+    if(!top.length){
+      const e = document.createElement('div'); e.className = 'pc-line dim'; e.textContent = t('no_board'); list.appendChild(e);
+    }
+    top.forEach(r=>{
+      const row = document.createElement('div'); row.className = 'board-row' + (r.isMe ? ' me' : '');
+      const a = document.createElement('span'); a.className = 'board-rank'; a.textContent = '#' + r.rank;
+      const n = document.createElement('span'); n.className = 'board-name'; n.textContent = r.name + (r.isMe ? ' (' + t('you') + ')' : '');
+      const c = document.createElement('span'); c.className = 'board-n'; c.textContent = r.referrals + '/' + target;
+      row.append(a, n, c); list.appendChild(row);
+    });
+  }
+
+  // ---- winner sends account details ----
+  function openClaim(){
+    $('clMsg').textContent = '';
+    $('clSend').disabled = false;
+    $('claimModal').hidden = false;
+  }
+  $('clClose').addEventListener('click', ()=>{ $('claimModal').hidden = true; });
+  $('clSend').addEventListener('click', async ()=>{
+    const bankName = $('clBank').value.trim(), accountNumber = $('clAcct').value.replace(/\s+/g,''),
+      accountName = $('clName').value.trim(), phone = $('clPhone').value.trim();
+    if(!/^\d{10}$/.test(accountNumber)){ $('clMsg').textContent = t('bad_acct'); return; }
+    $('clMsg').textContent = t('sending'); $('clSend').disabled = true;
+    try{
+      const body = {playerId:myPlayerId(), bankName, accountNumber, accountName};
+      if(phone) body.phone = phone;
+      await api('claim', body);
+      $('clMsg').textContent = t('claim_ok');
+      setTimeout(()=>{ $('claimModal').hidden = true; loadPromo(); }, 1400);
+    }catch(e){
+      $('clMsg').textContent = e.message || t('offline_err');
+      $('clSend').disabled = false;
+    }
+  });
+
+  // ================= INSTALL (PWA) =================
+  let deferredInstall = null;
+  function isStandalone(){
+    try{ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }catch(e){ return false; }
+  }
+  function updateInstallBtn(){
+    $('installBtn').hidden = isStandalone() || !/^https?:$/.test(location.protocol);
+  }
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall = e; updateInstallBtn(); });
+  window.addEventListener('appinstalled', ()=>{ deferredInstall = null; toast(t('installed')); updateInstallBtn(); });
+  $('installBtn').addEventListener('click', async ()=>{
+    if(deferredInstall){
+      try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(e){}
+      deferredInstall = null; updateInstallBtn();
+      return;
+    }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    uiModal({title:t('install') + ' ' + BRAND, body:t(ios ? 'install_ios' : 'install_other'), yes:t('close'), no:false});
+  });
+
+  // ================= LANGUAGE + SETUP =================
+  function renderLangGrid(){
+    const g = $('langGrid');
+    g.textContent = '';
+    LANGS.forEach(([code, label])=>{
+      const b = document.createElement('button');
+      b.className = 'lang-chip' + (code===LANG ? ' on' : '');
+      b.textContent = label;
+      b.addEventListener('click', ()=> setLang(code));
+      g.appendChild(b);
+    });
+  }
+  function setLang(code){
+    if(!I18N[code]) return;
+    LANG = code; lsSet('fp_lang', code);
+    applyI18n();
+    document.title = BRAND;
+    renderLangGrid();
+    renderCityCarousel();
+    renderCuesScreen();
+    renderStatus();
+    updateHUD();
+    onlineSig = ''; if(CUR_SCREEN==='screenOnline') renderOnline();
+    renderWagerChips();
+    renderPromo();
+  }
+  function openSetup(first){
+    $('nameInput').value = MY_NAME || (first ? defaultName() : '');
+    $('setupBackBtn').hidden = !!first;
+    renderLangGrid();
+    showScreen('screenSetup');
+  }
+  $('menuGearBtn').addEventListener('click', ()=> openSetup(false));
+  $('setupBackBtn').addEventListener('click', ()=> showScreen('screenMenu'));
+  $('setupOkBtn').addEventListener('click', ()=>{
+    const n = $('nameInput').value.trim().slice(0, 16) || MY_NAME || defaultName();
+    MY_NAME = n; lsSet('fp_name', n);
+    lsSet('fp_setup', '1');
+    applyMyName();
+    showScreen('screenMenu');
+    kickPresence();
+  });
+  $('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') $('setupOkBtn').click(); });
+
+  // ================= MENU NAVIGATION =================
+  $('modeGrid').addEventListener('click', e=>{
+    const card = e.target.closest('.mode-card');
+    if(!card) return;
+    const m = card.dataset.mode;
+    if(m === 'nearby'){ showScreen('screenOnline'); return; }
+    if(m === 'cues'){ renderCuesScreen(); showScreen('screenCues'); return; }
+    if(m === 'promo'){ showScreen('screenPromo'); return; }
+    if(m === 'share'){ shareNow(); return; }
+    pendingMode = m;
+    renderCityCarousel();
+    showScreen('screenLobby');
+  });
+  $('lobbyBackBtn').addEventListener('click', ()=> showScreen('screenMenu'));
+  $('cuesBackBtn').addEventListener('click', ()=> showScreen('screenMenu'));
+  $('onlineBackBtn').addEventListener('click', ()=> showScreen('screenMenu'));
+  $('promoBackBtn').addEventListener('click', ()=> showScreen('screenMenu'));
+  $('onlineShareBtn').addEventListener('click', shareNow);
+  $('copyBtn').addEventListener('click', copyLink);
+  $('gameGearBtn').addEventListener('click', ()=>{ onGameGear(); });
+
+  // ================= SPLASH / BOOT =================
+  function bootShell(){
+    document.title = BRAND;
+    applyI18n();
+    applyMyName();
+    renderProfileStats();
+    renderCityCarousel();
+    updateInstallBtn();
+    renderWagerChips();
+    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+    const fill = $('loadFill'), msg = $('loadMsg'), btn = $('startBtn');
+    const t0 = Date.now(), MIN = 1700;
+    let pct = 0;
+    const prog = setInterval(()=>{
+      pct = Math.min(92, pct + 4 + Math.random()*6);
+      fill.style.width = pct + '%';
+    }, 120);
+    // warm the connection while the splash shows (never blocks start)
+    const warm = API_BASE
+      ? api('promo', {playerId:myPlayerId()}, 3500).then(j=>{ PROMO = j; promoSkew = new Date(j.serverNow).getTime() - Date.now(); if(j.me) ME.refCode = j.me.refCode; }).catch(()=>{})
+      : Promise.resolve();
+    warm.then(()=> new Promise(r=> setTimeout(r, Math.max(0, MIN - (Date.now()-t0))))).then(()=>{
+      clearInterval(prog);
+      fill.style.width = '100%';
+      msg.textContent = t('ready');
+      btn.hidden = false;
+    });
+    btn.addEventListener('click', ()=>{
+      tryEnterFullscreen();
+      STARTED = true;
+      if(lsGet('fp_setup') && MY_NAME) showScreen('screenMenu');
+      else { if(!MY_NAME) MY_NAME = lsGet('pool2026_name') || ''; openSetup(true); }
+      kickPresence();
+    });
+  }
+
+  function showTurnBanner(text){
+    const el = document.getElementById('turnBanner');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(showTurnBanner._t);
+    showTurnBanner._t = setTimeout(()=> el.classList.remove('show'), 1800);
+  }
+
+  // ---------- pool game engine (unchanged physics/rules) ----------
+  const canvas = document.getElementById('table');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const RAIL = 52;
+  const PLAY = { left:RAIL, top:RAIL, right:W-RAIL, bottom:H-RAIL };
+  const BALL_R = 11;
+  const POCKET_R = 22;
+  const FRICTION = 0.9885;
+  const STOP_SPEED = 0.06;
+
+  const pockets = [
+    {x:PLAY.left, y:PLAY.top},
+    {x:W/2, y:PLAY.top-4},
+    {x:PLAY.right, y:PLAY.top},
+    {x:PLAY.left, y:PLAY.bottom},
+    {x:W/2, y:PLAY.bottom+4},
+    {x:PLAY.right, y:PLAY.bottom},
+  ];
+
+  const SOLID = 'solid', STRIPE = 'stripe', EIGHT='eight', CUE='cue';
+
+  const ballDefs = [
+    {n:1,color:'#e8c93a',type:SOLID},
+    {n:2,color:'#2c6fe0',type:SOLID},
+    {n:3,color:'#e0362c',type:SOLID},
+    {n:4,color:'#8a3ce0',type:SOLID},
+    {n:5,color:'#e8792a',type:SOLID},
+    {n:6,color:'#2ca85a',type:SOLID},
+    {n:7,color:'#8a3b2a',type:SOLID},
+    {n:8,color:'#111111',type:EIGHT},
+    {n:9,color:'#e8c93a',type:STRIPE},
+    {n:10,color:'#2c6fe0',type:STRIPE},
+    {n:11,color:'#e0362c',type:STRIPE},
+    {n:12,color:'#8a3ce0',type:STRIPE},
+    {n:13,color:'#e8792a',type:STRIPE},
+    {n:14,color:'#2ca85a',type:STRIPE},
+    {n:15,color:'#8a3b2a',type:STRIPE},
+  ];
+
+  let balls = [];
+
+  // lighten/darken a #rrggbb color by fraction f (-1..1) for glossy shading
+  function shade(hex, f){
+    const n = parseInt(hex.slice(1),16);
+    let r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+    const mix = f>0 ? 255 : 0;
+    const amt = Math.abs(f);
+    r = Math.round(r + (mix-r)*amt);
+    g = Math.round(g + (mix-g)*amt);
+    b = Math.round(b + (mix-b)*amt);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function rackPositions(){
+    // apex near right third, cue ball near left third (like reference layout, mirrored to taste)
+    const apexX = PLAY.left + (PLAY.right-PLAY.left)*0.72;
+    const apexY = (PLAY.top+PLAY.bottom)/2;
+    const dx = BALL_R*1.75;
+    const dy = BALL_R*2.02;
+    // build triangle rows (1,2,3,4,5)
+    let positions = [];
+    for(let row=0; row<5; row++){
+      for(let col=0; col<=row; col++){
+        const x = apexX + row*dx;
+        const y = apexY - row*(dy/2) + col*dy;
+        positions.push({x,y});
+      }
+    }
+    return positions;
+  }
+
+  function setupBalls(){
+    balls = [];
+    balls.push({id:'cue',x:PLAY.left+(PLAY.right-PLAY.left)*0.22,y:(PLAY.top+PLAY.bottom)/2,
+      vx:0,vy:0,r:BALL_R,color:'#f5f3ea',type:CUE,n:0,potted:false,angle:0});
+    const pos = rackPositions();
+    const order = [1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];
+    order.forEach((n,i)=>{
+      const def = ballDefs.find(b=>b.n===n);
+      balls.push({id:'b'+n,x:pos[i].x,y:pos[i].y,vx:0,vy:0,r:BALL_R,
+        color:def.color,type:def.type,n:n,potted:false,angle:0});
+    });
+  }
+
+  let state = {
+    currentPlayer:1,
+    groups:{1:null,2:null}, // 'solid' | 'stripe'
+    gameOver:false,
+    winner:null,
+    aimAngle:null, // direction the cue points, set only by dragging the ruler
+    inMotion:false,
+    shotContacts:null, // set during a shot: {firstHitType, potted:[], cueScratched}
+    firstBreak:true,
+    ballInHand:true,
+    placingBall:false,
+    balance:{1:profile.coins, 2:1500},
+    wager:150,
+    vsBot:false,
+    botPlayer:2,
+    power:0, // 0..1, set via the rack cue pull or the power slider, fired by the shoot button
+    striking:false, // true from the moment a shot is committed until the impulse lands — locks input even before the cue ball's speed clears STOP_SPEED
+    rackDragging:false,
+    rackDragStartY:0,
+    rackStartPower:0,
+    rulerDragging:false,
+    spin:{x:0, y:0}, // -1..1, set by dragging the spin widget: x = left/right english, y = top(-1, follow)/bottom(+1, draw)
+  };
+
+  const MAX_DRAG = 140;
+  const BASE_MAX_POWER = 14;
+  const SPIN_FOLLOW_STRENGTH = 0.55; // fraction of shot speed added/removed along the cue ball's heading on first contact
+  const SPIN_RAIL_STRENGTH = 0.5; // fraction of rail-parallel speed kicked sideways ("english") off a cushion
+  const SPIN_RAIL_DECAY = 0.45; // how much side-spin survives each cushion contact
+
+  // ---------- cue selection ----------
+  // Realistic cue art: dark wood/gold butt, lighter mid-wrap, pale leather tip,
+  // plus two gold/accent joint rings drawn near the tip — styled after
+  // classic billiards cues instead of flat neon bars.
+  const cues = [
+    {id:'oak', name:'Classic Oak', rarity:'Common · Lv 0', power:5, aim:7, spin:4,
+      buttColor:'#241206', midColor:'#7a4a1e', tipColor:'#f0e2c8', ringColor:'#d4af37'},
+    {id:'emerald', name:'Emerald Gold', rarity:'Rare · Lv 2', power:7, aim:8, spin:6,
+      buttColor:'#0a2418', midColor:'#1f6b3a', tipColor:'#f0ead6', ringColor:'#e9c46a'},
+    {id:'vortex', name:'Neon Vortex Cue', rarity:'Epic · Lv 3', power:10, aim:8, spin:9,
+      buttColor:'#0a0620', midColor:'#8a2ce0', tipColor:'#28f0ff', ringColor:'#28f0ff'},
+  ];
+  let selectedCueId = 'emerald';
+
+  function currentCue(){ return cues.find(c=>c.id===selectedCueId); }
+  function maxPowerForCue(){ return BASE_MAX_POWER * (currentCue().power/7); }
+  function maxSpinForCue(){ return currentCue().spin/10; }
+
+  function cueStickGradientCSS(c, angleDeg){
+    return `linear-gradient(${angleDeg}deg, ${c.tipColor} 0%, ${c.midColor} 22%, ${c.buttColor} 100%)`;
+  }
+
+  function renderCueRack(){
+    const c = currentCue();
+    document.getElementById('rackCueBar').style.background = cueStickGradientCSS(c,180);
+    document.getElementById('rackRing1').style.top = '16%';
+    document.getElementById('rackRing1').style.background = c.ringColor;
+    document.getElementById('rackRing2').style.top = '27%';
+    document.getElementById('rackRing2').style.background = c.ringColor;
+    document.getElementById('rackCueName').textContent = c.name;
+    document.getElementById('rackPowerFill').style.width = (c.power*10)+'%';
+    document.getElementById('rackAimFill').style.width = (c.aim*10)+'%';
+    document.getElementById('rackSpinFill').style.width = (c.spin*10)+'%';
+
+    const thumbs = document.getElementById('rackThumbs');
+    thumbs.innerHTML = '';
+    cues.forEach(cue=>{
+      const t = document.createElement('div');
+      t.className = 'rack-thumb' + (cue.id===selectedCueId ? ' selected':'');
+      t.style.background = cueStickGradientCSS(cue,90);
+      t.title = cue.name;
+      t.addEventListener('click', ()=>{ if(!controlsLocked()) setSelectedCue(cue.id); });
+      thumbs.appendChild(t);
+    });
+  }
+
+  function setSelectedCue(id){
+    selectedCueId = id;
+    renderCueRack();
+    updateEquippedCueMsg();
+  }
+
+  function renderCuesScreen(){
+    const el = document.getElementById('cuesGrid');
+    el.innerHTML = '';
+    cues.forEach(cue=>{
+      const equipped = cue.id === selectedCueId;
+      const card = document.createElement('div');
+      card.className = 'cue-card' + (equipped ? ' equipped' : '');
+      card.innerHTML = `
+        <div class="cue-visual" style="background:${cueStickGradientCSS(cue,90)}"></div>
+        <div>
+          <div class="cue-card-name">${cue.name}</div>
+          <div class="cue-card-rarity">${rarityText(cue.rarity)}</div>
+        </div>
+        <div class="cue-card-stats">
+          <div class="cue-card-stat-row"><span class="label">${t('power')}</span><div class="cue-card-stat-bar"><div class="fill" style="width:${cue.power*10}%"></div></div></div>
+          <div class="cue-card-stat-row"><span class="label">${t('aim')}</span><div class="cue-card-stat-bar"><div class="fill" style="width:${cue.aim*10}%"></div></div></div>
+          <div class="cue-card-stat-row"><span class="label">${t('spin')}</span><div class="cue-card-stat-bar"><div class="fill" style="width:${cue.spin*10}%"></div></div></div>
+        </div>
+        <button class="cue-card-btn"${equipped ? ' disabled' : ''}>${equipped ? t('equipped') : t('equip')}</button>
+      `;
+      if(!equipped){
+        card.querySelector('.cue-card-btn').addEventListener('click', ()=>{
+          setSelectedCue(cue.id);
+          renderCuesScreen();
+        });
+      }
+      el.appendChild(card);
+    });
+  }
+
+  function ballsMoving(){
+    return balls.some(b=>!b.potted && (Math.abs(b.vx)>STOP_SPEED || Math.abs(b.vy)>STOP_SPEED));
+  }
+
+  // every aiming/power/spin control checks this before accepting input: it
+  // covers not just "balls currently rolling" but the strike animation
+  // itself, so input locks the instant a shot is committed rather than
+  // waiting for the cue ball's speed to clear STOP_SPEED next frame
+  function controlsLocked(){
+    return state.gameOver || state.striking || ballsMoving() || !isMyTurn();
+  }
+
+  function resetShotTracking(){
+    state.shotContacts = {firstHitType:null, potted:[], cueScratched:false};
+  }
+
+  // shared by every way to fire: releasing the power slider, releasing the
+  // rack-cue pull, or pressing the shoot button — always uses the aim angle
+  // set by dragging the table. Locks input immediately, plays a quick
+  // forward strike animation (the stick rushes from its pulled-back position
+  // to the ball), then hands off to applyShotImpulse once the tip "lands".
+  function fireShot(angle, powerFrac){
+    if(state.striking) return;
+    state.striking = true;
+    const startPower = powerFrac;
+    const duration = 110; // ms — fast enough to read as a strike, not a slider animation
+    const startTime = performance.now();
+    (function animate(now){
+      const t = Math.min(1, (now-startTime)/duration);
+      const eased = 1 - Math.pow(1-t, 2); // ease-out: quick, decelerating toward contact
+      state.power = startPower * (1-eased);
+      updateRackVisual(state.power);
+      updateRulerVisual(state.power);
+      drawTable();
+      if(t < 1) requestAnimationFrame(animate);
+      else applyShotImpulse(angle, startPower);
+    })(startTime);
+  }
+
+  function applyShotImpulse(angle, powerFrac, replay){
+    const cue = balls.find(b=>b.id==='cue');
+    const power = replay ? replay.speed : powerFrac*maxPowerForCue();
+    cue.vx = Math.cos(angle)*power;
+    cue.vy = Math.sin(angle)*power;
+    resetShotTracking();
+    // spin is captured once at the moment of firing: the cue ball travels in
+    // a straight line (no curve) until its first contact, so the heading it
+    // fires along doubles as the direction "follow"/"draw" pushes along
+    state.shotContacts.cueDir = {x:Math.cos(angle), y:Math.sin(angle)};
+    const spinXs = replay ? replay.sx : state.spin.x;
+    const spinYs = replay ? replay.sy : state.spin.y;
+    state.shotContacts.maxSpin = replay ? replay.maxSpin : maxSpinForCue();
+    state.shotContacts.spinY = spinYs;
+    state.shotContacts.spinApplied = false;
+    state.shotContacts.railSpinRemaining = spinXs;
+    state.shotContacts.shotSpeed = power;
+    if(!replay && NET.on) netSend('shot', {angle:angle, speed:power, maxSpin:state.shotContacts.maxSpin, sx:spinXs, sy:spinYs, cx:cue.x, cy:cue.y});
+    state.inMotion = true;
+    state.striking = false;
+    state.power = 0;
+    updateRackVisual(0);
+    updateRulerVisual(0);
+    setSpin(0, 0);
+    loop();
+  }
+
+  // LEFT (shoot power): slides the rack cue back in its slot as it's pulled
+  function updateRackVisual(frac){
+    document.getElementById('rackCuePreview').style.transform =
+      `rotate(-18deg) translateY(${frac*26}px)`;
+  }
+
+  // RIGHT (power): moves the slider's mask+thumb to match the current pull
+  // strength, in lockstep with whatever last set state.power (the slider
+  // itself, or pulling the rack cue back). The mask shrinks from the top as
+  // power rises, uncovering the green-to-red track beneath it; the thumb
+  // sits right on that boundary, centered on it via its own CSS transform.
+  function updateRulerVisual(frac){
+    const wrap = document.getElementById('powerWrap');
+    const pct = Math.round(frac*100);
+    document.getElementById('powerFill').style.height = ((1-frac)*100)+'%';
+    document.getElementById('powerArrow').style.bottom = (frac*100)+'%';
+    document.getElementById('powerLabel').textContent = pct + '%';
+    wrap.setAttribute('aria-valuenow', pct);
+    wrap.classList.toggle('charged', frac > 0.005);
+    wrap.classList.toggle('max', frac >= 0.97);
+  }
+
+  // ---------- physics ----------
+  // Collisions are resolved in fixed-size substeps rather than once per
+  // animation frame: at max cue power a ball can travel well over its own
+  // diameter in a single frame, which would let it tunnel straight through
+  // another ball (most noticeably on the break) or skip clean over a pocket
+  // mouth without ever being detected inside it. Capping how far any ball
+  // can move per substep guarantees two balls can't fully cross paths
+  // between checks.
+  const SUBSTEP_DIST = BALL_R*0.5;
+
+  // side spin ("english") bleeds a sideways kick into the cue ball each time
+  // it bounces off a cushion, and fades with each successive rail contact —
+  // tangentAxis is the axis parallel to the rail that was hit ('y' for the
+  // left/right rails, 'x' for the top/bottom rails)
+  function applyRailSpin(b, tangentAxis){
+    if(b.id!=='cue' || !state.shotContacts) return;
+    const remaining = state.shotContacts.railSpinRemaining;
+    if(!remaining) return;
+    const speed = Math.hypot(b.vx,b.vy);
+    const kick = remaining*state.shotContacts.maxSpin*speed*SPIN_RAIL_STRENGTH;
+    if(tangentAxis==='y') b.vy += kick; else b.vx += kick;
+    state.shotContacts.railSpinRemaining *= SPIN_RAIL_DECAY;
+  }
+
+  function step(){
+    let maxSpeed = 0;
+    balls.forEach(b=>{
+      if(b.potted) return;
+      maxSpeed = Math.max(maxSpeed, Math.hypot(b.vx,b.vy));
+    });
+    const subSteps = Math.max(1, Math.ceil(maxSpeed/SUBSTEP_DIST));
+
+    for(let s=0; s<subSteps; s++){
+      // integrate
+      balls.forEach(b=>{
+        if(b.potted) return;
+        const dist = Math.hypot(b.vx, b.vy)/subSteps;
+        b.x += b.vx/subSteps;
+        b.y += b.vy/subSteps;
+        // roll: spin proportional to distance traveled this substep (arc
+        // length / radius), so the ball visibly tumbles along its path
+        // instead of sliding.
+        if(dist > 0) b.angle += dist / b.r;
+      });
+
+      // cushions
+      balls.forEach(b=>{
+        if(b.potted) return;
+        if(b.x - b.r < PLAY.left){ b.x = PLAY.left + b.r; b.vx = -b.vx*0.92; applyRailSpin(b,'y'); }
+        if(b.x + b.r > PLAY.right){ b.x = PLAY.right - b.r; b.vx = -b.vx*0.92; applyRailSpin(b,'y'); }
+        if(b.y - b.r < PLAY.top){ b.y = PLAY.top + b.r; b.vy = -b.vy*0.92; applyRailSpin(b,'x'); }
+        if(b.y + b.r > PLAY.bottom){ b.y = PLAY.bottom - b.r; b.vy = -b.vy*0.92; applyRailSpin(b,'x'); }
+      });
+
+      // ball-ball collisions
+      for(let i=0;i<balls.length;i++){
+        const a = balls[i];
+        if(a.potted) continue;
+        for(let j=i+1;j<balls.length;j++){
+          const b = balls[j];
+          if(b.potted) continue;
+          const dx = b.x-a.x, dy = b.y-a.y;
+          const dist = Math.hypot(dx,dy);
+          const minDist = a.r+b.r;
+          if(dist < minDist && dist > 0){
+            const nx = dx/dist, ny = dy/dist;
+            const overlap = (minDist-dist)/2;
+            a.x -= nx*overlap; a.y -= ny*overlap;
+            b.x += nx*overlap; b.y += ny*overlap;
+            const rvx = a.vx-b.vx, rvy = a.vy-b.vy;
+            const rvn = rvx*nx + rvy*ny;
+            if(rvn > 0){
+              a.vx -= rvn*nx; a.vy -= rvn*ny;
+              b.vx += rvn*nx; b.vy += rvn*ny;
+            }
+            // record first contact type for cue ball's shot
+            if(state.shotContacts && !state.shotContacts.firstHitType){
+              if(a.id==='cue' && b.type!==CUE) state.shotContacts.firstHitType = b.type;
+              else if(b.id==='cue' && a.type!==CUE) state.shotContacts.firstHitType = a.type;
+            }
+            // follow/draw: top or bottom spin doesn't change the cue ball's
+            // path before contact, but pushes it forward (follow) or
+            // backward (draw) along its original heading right as it hits
+            // the first object ball — applied once per shot
+            if(state.shotContacts && !state.shotContacts.spinApplied){
+              const cueBall = a.id==='cue' ? a : (b.id==='cue' ? b : null);
+              const otherBall = cueBall===a ? b : a;
+              if(cueBall && otherBall.type!==CUE){
+                state.shotContacts.spinApplied = true;
+                const followMag = -state.shotContacts.spinY*state.shotContacts.maxSpin*state.shotContacts.shotSpeed*SPIN_FOLLOW_STRENGTH;
+                const dir = state.shotContacts.cueDir;
+                cueBall.vx += dir.x*followMag;
+                cueBall.vy += dir.y*followMag;
+              }
+            }
+          }
+        }
+      }
+
+      // pockets
+      balls.forEach(b=>{
+        if(b.potted) return;
+        for(const p of pockets){
+          if(Math.hypot(b.x-p.x, b.y-p.y) < POCKET_R){
+            b.potted = true;
+            b.vx = 0; b.vy = 0;
+            if(state.shotContacts){
+              if(b.id==='cue') state.shotContacts.cueScratched = true;
+              else state.shotContacts.potted.push(b);
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    // friction applied once per full frame, independent of substep count
+    balls.forEach(b=>{
+      if(b.potted) return;
+      b.vx *= FRICTION;
+      b.vy *= FRICTION;
+      if(Math.abs(b.vx) < STOP_SPEED) b.vx = 0;
+      if(Math.abs(b.vy) < STOP_SPEED) b.vy = 0;
+    });
+  }
+
+  // ---------- turn resolution ----------
+  function ballsRemaining(group){
+    return balls.filter(b=> !b.potted && b.type===group).length;
+  }
+
+  function ballsPotted(group){
+    return group ? balls.filter(b=>b.type===group && b.potted).length : 0;
+  }
+
+  function updateHUD(){
+    function label(g){ return g===SOLID? t('solids') : t('stripes'); }
+    document.getElementById('p1group').textContent = t('group') + ': ' + (state.groups[1] ? label(state.groups[1]) : '—');
+    document.getElementById('p2group').textContent = t('group') + ': ' + (state.groups[2] ? label(state.groups[2]) : '—');
+    renderMiniBalls('p1balls', state.groups[1]);
+    renderMiniBalls('p2balls', state.groups[2]);
+    document.getElementById('p1box').style.opacity = state.currentPlayer===1?1:.55;
+    document.getElementById('p2box').style.opacity = state.currentPlayer===2?1:.55;
+    document.getElementById('p1coins').textContent = '🪙 ' + state.balance[1];
+    document.getElementById('p2coins').textContent = '🪙 ' + state.balance[2];
+    document.getElementById('potAmount').textContent = state.wager*2;
+    document.getElementById('p1score').textContent = ballsPotted(state.groups[1]);
+    document.getElementById('p2score').textContent = ballsPotted(state.groups[2]);
+  }
+
+  function renderMiniBalls(elId, group){
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    if(!group) return;
+    balls.filter(b=>b.type===group).forEach(b=>{
+      const d = document.createElement('div');
+      d.className='mini-ball';
+      d.style.background = b.potted ? 'transparent' : b.color;
+      d.style.border = b.potted ? '1px dashed #555' : '1px solid rgba(0,0,0,.4)';
+      el.appendChild(d);
+    });
+  }
+
+  function endGame(winner, reason){
+    state.gameOver = true;
+    state.winner = winner;
+    state.overReason = reason;
+    const loser = winner===1?2:1;
+    const pot = state.wager*2;
+    state.balance[winner] += state.wager;
+    state.balance[loser] -= state.wager;
+
+    // the local player is the persisted account across every mode;
+    // sync the running match balance back into the saved profile so it
+    // survives a reload, and count a win toward the trophy total
+    const mySeat = NET.on ? NET.seat : 1;
+    if(winner===mySeat) profile.trophies += 1;
+    profile.coins = state.balance[mySeat];
+    saveProfile();
+    renderProfileStats();
+
+    updateHUD();
+
+    const why = t(reason);
+    document.getElementById('overlayText').textContent =
+      (NET.on && winner===NET.seat) ? t('ov_you_win',{reason:why}) : t('ov_wins',{name:seatName(winner), reason:why});
+    document.getElementById('overlayPayout').textContent =
+      t('ov_pot',{pot:pot, bal:state.balance[winner], loser:seatName(loser), lbal:state.balance[loser]});
+    document.getElementById('restartBtn2').textContent = t('rematch',{n:state.wager});
+    document.getElementById('restartBtn2').disabled = false;
+    document.getElementById('overlay').classList.add('show');
+  }
+
+  function resolveShot(){
+    resolveShotCore();
+    if(NET.on && NET.matched) netSend('state', snapshotForNet());
+  }
+
+  function resolveShotCore(){
+    const sc = state.shotContacts;
+    const cp = state.currentPlayer;
+    const other = cp===1?2:1;
+    const eightPotted = sc.potted.some(b=>b.type===EIGHT);
+
+    if(eightPotted){
+      const hadClearedGroup = state.groups[cp] && ballsRemaining(state.groups[cp])===0;
+      if(hadClearedGroup && !sc.cueScratched){
+        endGame(cp, 'e_legal8');
+      } else {
+        endGame(other, sc.cueScratched ? 'e_scratch8' : 'e_early8');
+      }
+      spotCueIfNeeded();
+      updateHUD();
+      return;
+    }
+
+    // assign groups on first legally potted object ball
+    if(!state.groups[1] && !state.groups[2] && sc.potted.length>0){
+      const firstType = sc.potted[0].type;
+      if(firstType===SOLID || firstType===STRIPE){
+        state.groups[cp] = firstType;
+        state.groups[other] = firstType===SOLID?STRIPE:SOLID;
+      }
+    }
+
+    const myGroup = state.groups[cp];
+    const pottedOwn = myGroup ? sc.potted.some(b=>b.type===myGroup) : sc.potted.length>0 && state.firstBreak;
+    const pottedOpponent = myGroup ? sc.potted.some(b=>b.type!==myGroup && b.type!==EIGHT) : false;
+
+    let foul = false;
+    let reason = '';
+    if(sc.cueScratched){ foul=true; reason='r_scratch'; }
+    else if(myGroup && sc.firstHitType && sc.firstHitType!==myGroup){ foul=true; reason='r_wrong'; }
+    else if(myGroup && !sc.firstHitType){ foul=true; reason='r_nocontact'; }
+
+    state.firstBreak = false;
+
+    if(sc.cueScratched){
+      // bring the potted cue ball back onto the table as a starting point for placement
+      spotCueIfNeeded();
+    }
+
+    if(foul){
+      setStatusK('st_foul', other, reason);
+      state.currentPlayer = other;
+      setBallInHand(true);
+    } else if(pottedOwn && !pottedOpponent){
+      setStatusK('st_again', cp);
+      // same player continues
+    } else if(pottedOwn && pottedOpponent){
+      setStatusK('st_mixed', other);
+      state.currentPlayer = other;
+    } else {
+      setStatusK('st_none', other);
+      state.currentPlayer = other;
+    }
+    if(state.currentPlayer !== cp && isMyTurn()) showTurnBanner(t('your_turn'));
+    updateHUD();
+    if(!state.ballInHand) drawTable();
+    if(state.vsBot && state.currentPlayer===state.botPlayer && !state.gameOver){
+      setTimeout(botTakeTurn, 900);
+    }
+  }
+
+  function spotCueIfNeeded(){
+    const cue = balls.find(b=>b.id==='cue');
+    cue.potted = false;
+    cue.vx = 0; cue.vy = 0;
+    let x = PLAY.left + (PLAY.right-PLAY.left)*0.22;
+    let y = (PLAY.top+PLAY.bottom)/2;
+    // nudge if overlapping another ball
+    let tries=0;
+    while(tries<40 && balls.some(b=>b!==cue && !b.potted && Math.hypot(b.x-x,b.y-y) < b.r+cue.r+2)){
+      y += 14; if(y>PLAY.bottom-20){ y = PLAY.top+20; x += 20; }
+      tries++;
+    }
+    cue.x = x; cue.y = y;
+  }
+
+  // corner scroll ornament (carved-gold look), drawn in the wood rail band —
+  // shape occupies the (0,0)-(size,size) quadrant and is rotated per corner
+  // so it always curls inward, toward the table
+  function drawCornerFlourish(x,y,angle,size){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    const g = ctx.createLinearGradient(0,0,size,size);
+    g.addColorStop(0,'#fff3cf');
+    g.addColorStop(0.55,'#e0b04a');
+    g.addColorStop(1,'#8a5a12');
+    ctx.fillStyle = g;
+    ctx.strokeStyle = 'rgba(50,30,5,.8)';
+    ctx.lineWidth = 1.4;
+
+    // primary scroll leaf
+    ctx.beginPath();
+    ctx.moveTo(2,2);
+    ctx.bezierCurveTo(-2, size*0.65, size*0.65, -2, size, 2);
+    ctx.bezierCurveTo(size*0.62, size*0.22, size*0.22, size*0.62, 2, 2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // nested highlight curl for a carved/relief look
+    ctx.beginPath();
+    ctx.moveTo(6,6);
+    ctx.bezierCurveTo(4, size*0.38, size*0.38, 4, size*0.62, 7);
+    ctx.bezierCurveTo(size*0.36, 10, 10, size*0.36, 6, 6);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.4)';
+    ctx.fill();
+
+    // tip gem
+    ctx.beginPath();
+    ctx.arc(size-4, 4, 3.6, 0, Math.PI*2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- rendering ----------
+  function drawTable(){
+    ctx.clearRect(0,0,W,H);
+
+    // wood rail bevel: a bright inner lip where the cushion meets the rail,
+    // and a dark outer edge, so the wood reads as a raised frame
+    ctx.strokeStyle = 'rgba(255,255,255,.3)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(PLAY.left-12, PLAY.top-12, (PLAY.right-PLAY.left)+24, (PLAY.bottom-PLAY.top)+24);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2,2,W-4,H-4);
+
+    // gold scroll flourishes anchored right at each canvas corner, curling
+    // inward across the wood rail band toward the table
+    const fSize = 42, fInset = 4;
+    drawCornerFlourish(fInset, fInset, 0, fSize);
+    drawCornerFlourish(W-fInset, fInset, Math.PI/2, fSize);
+    drawCornerFlourish(W-fInset, H-fInset, Math.PI, fSize);
+    drawCornerFlourish(fInset, H-fInset, -Math.PI/2, fSize);
+
+    // felt cushion — filled explicitly so the wood rail (canvas background)
+    // shows only in the band outside this rectangle
+    const feltPad = 8;
+    const feltGrad = ctx.createRadialGradient(W/2,H*0.32,40, W/2,H/2, W*0.62);
+    feltGrad.addColorStop(0, '#a4aaae');
+    feltGrad.addColorStop(0.6, '#8a9094');
+    feltGrad.addColorStop(1, '#5c6266');
+    ctx.fillStyle = feltGrad;
+    ctx.fillRect(PLAY.left-feltPad, PLAY.top-feltPad,
+      (PLAY.right-PLAY.left)+feltPad*2, (PLAY.bottom-PLAY.top)+feltPad*2);
+
+    // dark grey border framing the cloth, distinct from the wood rail outside it
+    ctx.strokeStyle = 'rgba(40,44,48,.9)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(PLAY.left-feltPad, PLAY.top-feltPad,
+      (PLAY.right-PLAY.left)+feltPad*2, (PLAY.bottom-PLAY.top)+feltPad*2);
+
+    // subtle centered watermark — a city skyline with a cathedral silhouette,
+    // woven translucently into the cloth
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    ctx.translate(W/2, H/2);
+    ctx.beginPath();
+    ctx.arc(0, 0, 52, 0, Math.PI*2);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    const groundY = 20;
+    [ {x:-46,w:14,h:20}, {x:-30,w:11,h:30}, {x:-17,w:12,h:16},
+      {x:5,w:12,h:16}, {x:17,w:11,h:27}, {x:30,w:14,h:19} ]
+      .forEach(b=> ctx.fillRect(b.x, groundY-b.h, b.w, b.h));
+
+    // cathedral body, pointed roof/spire, and a small rose window
+    ctx.fillRect(-10, -6, 20, groundY+6);
+    ctx.beginPath();
+    ctx.moveTo(-10,-6); ctx.lineTo(0,-25); ctx.lineTo(10,-6); ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 3, 4, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // diamond markers on rails
+    ctx.fillStyle = 'rgba(255,240,200,.85)';
+    for(let i=1;i<8;i++){
+      const x = PLAY.left + (PLAY.right-PLAY.left)*i/8;
+      ctx.beginPath(); ctx.arc(x, PLAY.top-26, 2.6,0,7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, PLAY.bottom+26, 2.6,0,7); ctx.fill();
+    }
+    for(let i=1;i<4;i++){
+      const y = PLAY.top + (PLAY.bottom-PLAY.top)*i/4;
+      ctx.beginPath(); ctx.arc(PLAY.left-26, y, 2.6,0,7); ctx.fill();
+      ctx.beginPath(); ctx.arc(PLAY.right+26, y, 2.6,0,7); ctx.fill();
+    }
+
+    // pockets — smooth metallic trim ring around a dark, gently lit mouth
+    pockets.forEach(p=>{
+      const mouthGrad = ctx.createRadialGradient(p.x-6,p.y-6,2, p.x,p.y,POCKET_R);
+      mouthGrad.addColorStop(0, '#3c3c3c');
+      mouthGrad.addColorStop(0.55, '#161616');
+      mouthGrad.addColorStop(1, '#000');
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);
+      ctx.fillStyle = mouthGrad;
+      ctx.fill();
+
+      const rimGrad = ctx.createLinearGradient(p.x-POCKET_R,p.y-POCKET_R,p.x+POCKET_R,p.y+POCKET_R);
+      rimGrad.addColorStop(0, '#f2f4f7');
+      rimGrad.addColorStop(0.5, '#9aa0aa');
+      rimGrad.addColorStop(1, '#5a5f68');
+      ctx.strokeStyle = rimGrad;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(233,196,106,.55)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+
+    // subtle red "hit area" target rings around the four corner pockets
+    // (indices 0,2,3,5 — the two side pockets at index 1 and 4 are excluded)
+    [0,2,3,5].forEach(i=>{
+      const p = pockets[i];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, POCKET_R+9, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(224,54,44,.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3,4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // aim line — direction comes from dragging anywhere on the table, which
+    // rotates the cue stick around the cue ball; the stick visually pulls
+    // back with state.power, set by the power slider or by pulling the rack
+    // cue directly.
+    const canShowCue = !ballsMoving() && !state.gameOver && !state.ballInHand && state.aimAngle!==null && isMyTurn();
+    if(canShowCue){
+      const cue = balls.find(b=>b.id==='cue');
+      const angle = state.aimAngle;
+      const dragDist = state.power*MAX_DRAG;
+      const dirX = Math.cos(angle), dirY = Math.sin(angle);
+
+      // distance to the rail along a ray from (px,py) in direction (dx,dy) —
+      // caps the guide line at the cushion so it reads as one long line
+      // spanning the table, matching the reference (no bend, no fixed length)
+      function railDist(px,py,dx,dy){
+        let dist = Infinity;
+        if(dx>0) dist = Math.min(dist,(PLAY.right-px)/dx);
+        if(dx<0) dist = Math.min(dist,(PLAY.left-px)/dx);
+        if(dy>0) dist = Math.min(dist,(PLAY.bottom-py)/dy);
+        if(dy<0) dist = Math.min(dist,(PLAY.top-py)/dy);
+        return dist;
+      }
+
+      // same as railDist, but also reports which axis's rail was the
+      // limiting one — needed to mirror a direction off that cushion for the
+      // bounce-prediction line
+      function railHit(px,py,dx,dy){
+        let dist = Infinity, axis = null;
+        if(dx>0){ const d=(PLAY.right-px)/dx; if(d<dist){ dist=d; axis='x'; } }
+        if(dx<0){ const d=(PLAY.left-px)/dx; if(d<dist){ dist=d; axis='x'; } }
+        if(dy>0){ const d=(PLAY.bottom-py)/dy; if(d<dist){ dist=d; axis='y'; } }
+        if(dy<0){ const d=(PLAY.top-py)/dy; if(d<dist){ dist=d; axis='y'; } }
+        return {dist, axis};
+      }
+
+      const mainLen = railDist(cue.x,cue.y,dirX,dirY);
+      ctx.beginPath();
+      ctx.moveTo(cue.x, cue.y);
+      ctx.lineTo(cue.x + dirX*mainLen, cue.y + dirY*mainLen);
+      ctx.strokeStyle = 'rgba(255,255,255,.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6,6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // crosshair on the cue ball itself, marking the shot's origin point
+      ctx.beginPath();
+      ctx.arc(cue.x, cue.y, cue.r+5, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,255,255,.6)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      const ccs = 5;
+      ctx.beginPath();
+      ctx.moveTo(cue.x-ccs, cue.y); ctx.lineTo(cue.x+ccs, cue.y);
+      ctx.moveTo(cue.x, cue.y-ccs); ctx.lineTo(cue.x, cue.y+ccs);
+      ctx.strokeStyle = 'rgba(255,255,255,.75)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // crosshair — marks the first object ball this aim would actually
+      // strike (ghost-ball contact point), found by walking the aim ray
+      // out from the cue ball and testing each candidate ball's distance
+      // from that ray against the two balls' combined radius
+      let target = null, targetDist = Infinity, hitBall = null;
+      balls.forEach(ob=>{
+        if(ob.potted || ob.id==='cue') return;
+        const fx = ob.x-cue.x, fy = ob.y-cue.y;
+        const proj = fx*dirX + fy*dirY;
+        if(proj <= 0) return;
+        const closeX = cue.x+dirX*proj, closeY = cue.y+dirY*proj;
+        const offDist = Math.hypot(ob.x-closeX, ob.y-closeY);
+        const combined = ob.r+cue.r;
+        if(offDist < combined){
+          const backOff = Math.sqrt(Math.max(0, combined*combined - offDist*offDist));
+          const t = proj - backOff;
+          if(t > 0 && t < targetDist){
+            targetDist = t;
+            target = {x:cue.x+dirX*t, y:cue.y+dirY*t};
+            hitBall = ob;
+          }
+        }
+      });
+      if(target){
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, BALL_R+3, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(40,240,255,.85)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        const cs = 7;
+        ctx.beginPath();
+        ctx.moveTo(target.x-cs, target.y); ctx.lineTo(target.x+cs, target.y);
+        ctx.moveTo(target.x, target.y-cs); ctx.lineTo(target.x, target.y+cs);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // collision prediction: the line of centers (contact point -> object
+        // ball) is the object ball's outgoing path; the cue ball's own
+        // post-contact path (assuming a plain stun shot, no spin) is what's
+        // left of its incoming velocity after removing the component along
+        // that same line of centers — i.e. the perpendicular "tangent" line.
+        // Both are cut at the rail so they read as one continuous prediction,
+        // same as the aim line.
+        const objDx = hitBall.x-target.x, objDy = hitBall.y-target.y;
+        const objDist = Math.hypot(objDx,objDy) || 1;
+        const objDirX = objDx/objDist, objDirY = objDy/objDist;
+        const objLen = railDist(hitBall.x, hitBall.y, objDirX, objDirY);
+        ctx.beginPath();
+        ctx.moveTo(hitBall.x, hitBall.y);
+        ctx.lineTo(hitBall.x+objDirX*objLen, hitBall.y+objDirY*objLen);
+        ctx.strokeStyle = 'rgba(255,212,59,.75)';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4,5]);
+        ctx.stroke();
+
+        const vinDotN = dirX*objDirX + dirY*objDirY;
+        let tanX = dirX - vinDotN*objDirX, tanY = dirY - vinDotN*objDirY;
+        const tanMag = Math.hypot(tanX,tanY);
+        if(tanMag > 0.001){
+          tanX /= tanMag; tanY /= tanMag;
+          const tanLen = railDist(target.x, target.y, tanX, tanY);
+          ctx.beginPath();
+          ctx.moveTo(target.x, target.y);
+          ctx.lineTo(target.x+tanX*tanLen, target.y+tanY*tanLen);
+          ctx.strokeStyle = 'rgba(255,47,208,.7)';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4,5]);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      } else {
+        // aim doesn't reach any ball before a cushion — preview the bank:
+        // mirror the direction across whichever rail is hit first and draw a
+        // second dashed segment continuing from there, so a rail-bank shot
+        // can be lined up the same way a direct hit can.
+        const hit = railHit(cue.x, cue.y, dirX, dirY);
+        if(isFinite(hit.dist)){
+          const bx = cue.x+dirX*hit.dist, by = cue.y+dirY*hit.dist;
+          const bounceDirX = hit.axis==='x' ? -dirX : dirX;
+          const bounceDirY = hit.axis==='y' ? -dirY : dirY;
+          const bounceLen = railDist(bx, by, bounceDirX, bounceDirY);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx+bounceDirX*bounceLen, by+bounceDirY*bounceLen);
+          ctx.strokeStyle = 'rgba(255,255,255,.35)';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4,5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // cue stick — tip rests against the ball, butt pulls back with power.
+      // A real cue tapers (thin tip, thick butt), so it's drawn as a filled
+      // quadrilateral along the aim axis rather than a constant-width line.
+      const c = currentCue();
+      const tipGap = 2.5;
+      const stickLen = 340 + dragDist*1.4;
+      const tipX = cue.x - dirX*(cue.r+tipGap), tipY = cue.y - dirY*(cue.r+tipGap);
+      const buttX = tipX - dirX*stickLen, buttY = tipY - dirY*stickLen;
+      const grad = ctx.createLinearGradient(tipX,tipY,buttX,buttY);
+      grad.addColorStop(0, c.tipColor);
+      grad.addColorStop(0.08, c.tipColor);
+      grad.addColorStop(0.2, c.midColor);
+      grad.addColorStop(1, c.buttColor);
+
+      const nx = -dirY, ny = dirX; // perpendicular to the cue's axis
+      const tipHalf = 2, buttHalf = 7.5;
+
+      // clip the stick itself to the felt (the playing surface, inside the
+      // wood rail) so a long pull-back at high power tucks behind the rail
+      // cushion instead of reading as if it pokes off the edge of the canvas
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PLAY.left, PLAY.top, PLAY.right-PLAY.left, PLAY.bottom-PLAY.top);
+      ctx.clip();
+
+      ctx.beginPath();
+      ctx.moveTo(tipX+nx*tipHalf, tipY+ny*tipHalf);
+      ctx.lineTo(buttX+nx*buttHalf, buttY+ny*buttHalf);
+      ctx.lineTo(buttX-nx*buttHalf, buttY-ny*buttHalf);
+      ctx.lineTo(tipX-nx*tipHalf, tipY-ny*tipHalf);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      [tipGap+26, tipGap+46].forEach(off=>{
+        const rx = cue.x - dirX*off, ry = cue.y - dirY*off;
+        const ringHalf = tipHalf + (buttHalf-tipHalf)*Math.min(off/stickLen,1);
+        ctx.beginPath();
+        ctx.moveTo(rx+nx*(ringHalf+1.5), ry+ny*(ringHalf+1.5));
+        ctx.lineTo(rx-nx*(ringHalf+1.5), ry-ny*(ringHalf+1.5));
+        ctx.strokeStyle = c.ringColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+    updateRackVisual(state.power);
+    document.getElementById('shootBtn').disabled = controlsLocked() || state.ballInHand;
+
+    // balls — every ball (solids, stripes, and the 8-ball) shows its color
+    // plus a white number circle, matching the reference art
+    balls.forEach(b=>{
+      if(b.potted) return;
+      // soft drop shadow on the felt — light source is upper-left, so the
+      // shadow falls to the lower-right, grounding the ball on the cloth
+      ctx.beginPath();
+      ctx.ellipse(b.x+3, b.y+4, b.r*0.9, b.r*0.55, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      // glossy 3D shading: bright highlight near upper-left, true color at
+      // mid-radius, darker toward the rim — instead of a flat color fill
+      const glossGrad = ctx.createRadialGradient(
+        b.x-b.r*0.42, b.y-b.r*0.42, b.r*0.08,
+        b.x, b.y, b.r*1.05
+      );
+      glossGrad.addColorStop(0, shade(b.color,0.55));
+      glossGrad.addColorStop(0.45, b.color);
+      glossGrad.addColorStop(1, shade(b.color,-0.35));
+      ctx.fillStyle = glossGrad;
+      ctx.fill();
+      ctx.lineWidth=1;
+      ctx.strokeStyle='rgba(0,0,0,.35)';
+      ctx.stroke();
+
+      ctx.translate(b.x, b.y);
+
+      // sharp specular glint (light source doesn't move with the ball)
+      ctx.beginPath();
+      ctx.arc(-b.r*0.4, -b.r*0.4, b.r*0.18, 0, Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,.75)';
+      ctx.fill();
+
+      // surface markings spin with the ball's rotation angle so it reads as
+      // rolling along its path rather than sliding from point to point
+      if(b.type!==CUE){
+        ctx.rotate(b.angle || 0);
+        ctx.beginPath();
+        ctx.arc(0,0,b.r*0.55,0,Math.PI*2);
+        ctx.fillStyle = '#f5f3ea';
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillText(b.n, 0, 0.5);
+      }
+      ctx.restore();
+    });
+
+    // ball-in-hand placement handle
+    if(state.ballInHand && !ballsMoving() && !state.gameOver && isMyTurn()){
+      const cue = balls.find(b=>b.id==='cue');
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cue.x, cue.y, cue.r+9, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(40,240,255,.9)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4,4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(40,240,255,.9)';
+      const arrow = (dx,dy)=>{
+        const bx = cue.x+dx*(cue.r+19), by = cue.y+dy*(cue.r+19);
+        ctx.beginPath();
+        if(dx!==0){
+          ctx.moveTo(bx+dx*6,by); ctx.lineTo(bx-dx*4,by-5); ctx.lineTo(bx-dx*4,by+5);
+        } else {
+          ctx.moveTo(bx,by+dy*6); ctx.lineTo(bx-5,by-dy*4); ctx.lineTo(bx+5,by-dy*4);
+        }
+        ctx.closePath();
+        ctx.fill();
+      };
+      arrow(1,0); arrow(-1,0); arrow(0,1); arrow(0,-1);
+      ctx.restore();
+    }
+  }
+
+  function loop(){
+    if(ballsMoving()){
+      step();
+      drawTable();
+      requestAnimationFrame(loop);
+    } else {
+      drawTable();
+      if(state.inMotion){
+        state.inMotion = false;
+        if(state.replay){
+          // opponent's shot finished replaying locally: only the shooter
+          // resolves rules, we just wait for / apply their authoritative state
+          state.replay = false;
+          NET.replayRunning = false;
+          if(NET.pendingSnap){ const s = NET.pendingSnap; NET.pendingSnap = null; applySnap(s); }
+        } else {
+          resolveShot();
+        }
+      }
+    }
+  }
+
+  // ---------- input ----------
+  // every drag control below is wired for both mouse and touch: each
+  // start/move/end trio is a named function registered for its mouse event
+  // *and* the matching touch event, rather than two parallel copies of the
+  // same logic. touchmove/touchstart listen with {passive:false} so
+  // preventDefault() can actually stop the page from scrolling while a drag
+  // is in progress — but only once a drag is confirmed active, so an idle
+  // touchmove elsewhere on the page (e.g. scrolling a menu) is untouched.
+  function clientXY(evt){
+    if(evt.touches && evt.touches.length) return {x:evt.touches[0].clientX, y:evt.touches[0].clientY};
+    if(evt.changedTouches && evt.changedTouches.length) return {x:evt.changedTouches[0].clientX, y:evt.changedTouches[0].clientY};
+    return {x:evt.clientX, y:evt.clientY};
+  }
+
+  function canvasPoint(evt){
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = W/rect.width, scaleY = H/rect.height;
+    const {x:clientX, y:clientY} = clientXY(evt);
+    return { x:(clientX-rect.left)*scaleX, y:(clientY-rect.top)*scaleY };
+  }
+
+  // the table itself is dual-purpose: during ball-in-hand it places the cue
+  // ball; otherwise, dragging anywhere on it rotates the cue stick around
+  // the cue ball to set the aim trajectory line. Both are locked out while
+  // any ball is moving or the game has ended.
+  let aimDragging = false;
+  function updateAimFromPoint(pt){
+    const cue = balls.find(b=>b.id==='cue');
+    state.aimAngle = Math.atan2(pt.y-cue.y, pt.x-cue.x);
+    drawTable();
+  }
+  function handleCanvasStart(e){
+    if(controlsLocked()) return;
+    e.preventDefault();
+    const pt = canvasPoint(e);
+    if(state.ballInHand){
+      state.placingBall = true;
+      placeCueBallAt(pt);
+      drawTable();
+      return;
+    }
+    aimDragging = true;
+    updateAimFromPoint(pt);
+  }
+  function handleCanvasMove(e){
+    if(state.placingBall){
+      e.preventDefault();
+      placeCueBallAt(canvasPoint(e));
+      drawTable();
+    } else if(aimDragging){
+      e.preventDefault();
+      updateAimFromPoint(canvasPoint(e));
+    }
+  }
+  function handleCanvasEnd(){
+    state.placingBall = false;
+    aimDragging = false;
+  }
+  canvas.addEventListener('mousedown', handleCanvasStart);
+  canvas.addEventListener('touchstart', handleCanvasStart, {passive:false});
+  window.addEventListener('mousemove', handleCanvasMove);
+  window.addEventListener('touchmove', handleCanvasMove, {passive:false});
+  window.addEventListener('mouseup', handleCanvasEnd);
+  window.addEventListener('touchend', handleCanvasEnd);
+  window.addEventListener('touchcancel', handleCanvasEnd);
+
+  // LEFT control: drag the rack cue itself downward to pull it back and set
+  // power; releasing fires the shot — this is the shoot gesture.
+  const rackCuePreviewEl = document.getElementById('rackCuePreview');
+  function handleRackStart(e){
+    if(controlsLocked() || state.ballInHand || state.aimAngle===null) return;
+    state.rackDragging = true;
+    state.rackDragStartY = clientXY(e).y;
+    state.rackStartPower = state.power;
+    e.preventDefault();
+  }
+  function handleRackMove(e){
+    if(!state.rackDragging) return;
+    e.preventDefault();
+    const dy = clientXY(e).y - state.rackDragStartY;
+    state.power = Math.max(0, Math.min(1, state.rackStartPower + dy/110));
+    updateRackVisual(state.power);
+    updateRulerVisual(state.power);
+    drawTable();
+  }
+  function handleRackEnd(){
+    if(!state.rackDragging) return;
+    state.rackDragging = false;
+    if(state.power > 0.04){
+      fireShot(state.aimAngle, state.power);
+    } else {
+      state.power = 0;
+      updateRackVisual(0);
+      updateRulerVisual(0);
+    }
+  }
+  rackCuePreviewEl.addEventListener('mousedown', handleRackStart);
+  rackCuePreviewEl.addEventListener('touchstart', handleRackStart, {passive:false});
+  window.addEventListener('mousemove', handleRackMove);
+  window.addEventListener('touchmove', handleRackMove, {passive:false});
+  window.addEventListener('mouseup', handleRackEnd);
+  window.addEventListener('touchend', handleRackEnd);
+  window.addEventListener('touchcancel', handleRackEnd);
+
+  // RIGHT control: the power gauge. Dragging it up/down sets shot strength
+  // (0..1) smoothly; releasing transfers that power, at the current aim
+  // angle, straight to the cue ball as an impulse — the same release-to-shoot
+  // path the rack cue's pull-back uses.
+  const powerWrapEl = document.getElementById('powerWrap');
+  function setPowerFromSliderEvent(e){
+    const rect = powerWrapEl.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, 1 - (clientXY(e).y-rect.top)/rect.height));
+    state.power = frac;
+    updateRulerVisual(frac);
+    updateRackVisual(frac);
+    drawTable();
+  }
+  function handlePowerStart(e){
+    if(controlsLocked() || state.ballInHand || state.aimAngle===null) return;
+    state.rulerDragging = true;
+    powerWrapEl.classList.add('dragging');
+    setPowerFromSliderEvent(e);
+    e.preventDefault();
+  }
+  function handlePowerMove(e){
+    if(!state.rulerDragging) return;
+    e.preventDefault();
+    setPowerFromSliderEvent(e);
+  }
+  function handlePowerEnd(){
+    if(!state.rulerDragging) return;
+    state.rulerDragging = false;
+    powerWrapEl.classList.remove('dragging');
+    if(state.power > 0.04){
+      fireShot(state.aimAngle, state.power);
+    } else {
+      state.power = 0;
+      updateRulerVisual(0);
+      updateRackVisual(0);
+    }
+  }
+  // keyboard path, so the gauge works as a real slider: arrows nudge,
+  // PageUp/Down jump, Home/End bottom out, Enter/Space takes the shot
+  function handlePowerKey(e){
+    if(controlsLocked() || state.ballInHand || state.aimAngle===null) return;
+    if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      if(state.power > 0.04) fireShot(state.aimAngle, state.power);
+      return;
+    }
+    const steps = {ArrowUp:0.05, ArrowRight:0.05, ArrowDown:-0.05, ArrowLeft:-0.05, PageUp:0.2, PageDown:-0.2};
+    let next;
+    if(e.key in steps) next = state.power + steps[e.key];
+    else if(e.key==='Home') next = 0;
+    else if(e.key==='End') next = 1;
+    else return;
+    e.preventDefault();
+    state.power = Math.max(0, Math.min(1, next));
+    updateRulerVisual(state.power);
+    updateRackVisual(state.power);
+    drawTable();
+  }
+  powerWrapEl.addEventListener('mousedown', handlePowerStart);
+  powerWrapEl.addEventListener('touchstart', handlePowerStart, {passive:false});
+  powerWrapEl.addEventListener('keydown', handlePowerKey);
+  window.addEventListener('mousemove', handlePowerMove);
+  window.addEventListener('touchmove', handlePowerMove, {passive:false});
+  window.addEventListener('mouseup', handlePowerEnd);
+  window.addEventListener('touchend', handlePowerEnd);
+  window.addEventListener('touchcancel', handlePowerEnd);
+
+  // LOWER-RIGHT control: drag the white dot within the spin-ball widget to
+  // set english — where you strike the cue ball off-center.
+  const spinWrapEl = document.getElementById('spinWrap');
+  const spinDotEl = document.getElementById('spinDot');
+  let spinDragging = false;
+
+  function setSpin(x, y){
+    state.spin.x = x; state.spin.y = y;
+    spinDotEl.style.left = (50 + x*38) + '%';
+    spinDotEl.style.top = (50 + y*38) + '%';
+  }
+
+  function setSpinFromEvent(e){
+    const rect = spinWrapEl.getBoundingClientRect();
+    const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+    const {x:clientX, y:clientY} = clientXY(e);
+    let dx = (clientX-cx)/(rect.width/2);
+    let dy = (clientY-cy)/(rect.height/2);
+    const mag = Math.hypot(dx,dy);
+    if(mag > 1){ dx /= mag; dy /= mag; }
+    setSpin(dx, dy);
+  }
+
+  function handleSpinStart(e){
+    if(controlsLocked() || state.ballInHand) return;
+    spinDragging = true;
+    setSpinFromEvent(e);
+    e.preventDefault();
+  }
+  function handleSpinMove(e){
+    if(!spinDragging) return;
+    e.preventDefault();
+    setSpinFromEvent(e);
+  }
+  function handleSpinEnd(){
+    spinDragging = false;
+  }
+  spinWrapEl.addEventListener('mousedown', handleSpinStart);
+  spinWrapEl.addEventListener('touchstart', handleSpinStart, {passive:false});
+  window.addEventListener('mousemove', handleSpinMove);
+  window.addEventListener('touchmove', handleSpinMove, {passive:false});
+  window.addEventListener('mouseup', handleSpinEnd);
+  window.addEventListener('touchend', handleSpinEnd);
+  window.addEventListener('touchcancel', handleSpinEnd);
+
+  document.getElementById('shootBtn').addEventListener('click', ()=>{
+    if(controlsLocked() || state.ballInHand) return;
+    if(state.power<=0.02 || state.aimAngle===null) return;
+    fireShot(state.aimAngle, state.power);
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', restartGame);
+  document.getElementById('restartBtn2').addEventListener('click', onRematchClick);
+
+  function updateEquippedCueMsg(){
+    const c = currentCue();
+    document.getElementById('aimHint').textContent =
+      'Equipped: '+c.name+' — drag anywhere on the table to aim, drag the spin dot for english, then pull back on the power slider (or the rack cue) and release to shoot.';
+  }
+
+  function placeCueBallAt(pt){
+    const cue = balls.find(b=>b.id==='cue');
+    let x = Math.max(PLAY.left+cue.r, Math.min(PLAY.right-cue.r, pt.x));
+    let y = Math.max(PLAY.top+cue.r, Math.min(PLAY.bottom-cue.r, pt.y));
+    const overlaps = balls.some(b=>b!==cue && !b.potted && Math.hypot(b.x-x,b.y-y) < b.r+cue.r+1);
+    if(!overlaps){
+      cue.x = x; cue.y = y;
+      cue.potted = false; cue.vx = 0; cue.vy = 0;
+    }
+  }
+
+  function setBallInHand(on){
+    state.ballInHand = on;
+    document.getElementById('ballInHandBar').style.display = (on && isMyTurn()) ? 'block' : 'none';
+    document.getElementById('aimHint').style.display = on ? 'none' : 'block';
+  }
+
+  function defaultAimAngle(){
+    const cue = balls.find(b=>b.id==='cue');
+    return Math.atan2((PLAY.top+PLAY.bottom)/2 - cue.y, (PLAY.left+PLAY.right)/2 - cue.x);
+  }
+
+  document.getElementById('confirmPlaceBtn').addEventListener('click', ()=>{
+    if(!isMyTurn()) return;
+    { const c = balls.find(b=>b.id==='cue'); netSend('place', {x:c.x, y:c.y}); }
+    setBallInHand(false);
+    state.aimAngle = defaultAimAngle();
+    drawTable();
+  });
+
+  // ---------- bot opponent ----------
+  // A casual heuristic, not a solver: pick one of the bot's own legal object
+  // balls at random, aim at the ghost-ball point that would send it toward
+  // whichever pocket it's closest to, and fire with a somewhat random power
+  // so the bot isn't unrealistically precise.
+  function pickBotAimAngle(){
+    const cue = balls.find(b=>b.id==='cue');
+    const group = state.groups[state.botPlayer];
+    let candidates = balls.filter(b=>!b.potted && b.type!==CUE && b.type!==EIGHT);
+    if(group) candidates = candidates.filter(b=>b.type===group);
+    if(candidates.length===0) candidates = balls.filter(b=>!b.potted && b.type!==CUE);
+    if(candidates.length===0) return null;
+    const target = candidates[Math.floor(Math.random()*candidates.length)];
+
+    let bestPocket = pockets[0], bestDist = Infinity;
+    pockets.forEach(p=>{
+      const d = Math.hypot(target.x-p.x, target.y-p.y);
+      if(d < bestDist){ bestDist = d; bestPocket = p; }
+    });
+    const dx = target.x-bestPocket.x, dy = target.y-bestPocket.y;
+    const dist = Math.hypot(dx,dy) || 1;
+    const ghostX = target.x + (dx/dist)*(BALL_R*2);
+    const ghostY = target.y + (dy/dist)*(BALL_R*2);
+    return Math.atan2(ghostY-cue.y, ghostX-cue.x);
+  }
+
+  function botTakeTurn(){
+    if(controlsLocked() || state.currentPlayer!==state.botPlayer) return;
+    if(state.ballInHand){
+      placeCueBallAt({x:PLAY.left+(PLAY.right-PLAY.left)*0.25, y:(PLAY.top+PLAY.bottom)/2});
+      setBallInHand(false);
+      state.aimAngle = defaultAimAngle();
+      drawTable();
+      setTimeout(botTakeTurn, 500);
+      return;
+    }
+    const angle = pickBotAimAngle();
+    if(angle===null) return;
+    state.aimAngle = angle;
+    drawTable();
+    const power = 0.45 + Math.random()*0.35;
+    setTimeout(()=>{
+      state.power = power;
+      updateRulerVisual(power);
+      updateRackVisual(power);
+      drawTable();
+      setTimeout(()=> fireShot(angle, power), 350);
+    }, 600);
+  }
+
+  function restartGame(){
+    setupBalls();
+    state.currentPlayer = 1;
+    state.groups = {1:null,2:null};
+    state.gameOver = false;
+    state.winner = null;
+    state.firstBreak = true;
+    state.power = 0;
+    updateRackVisual(0);
+    setSpin(0, 0);
+    document.getElementById('overlay').classList.remove('show');
+    state.replay = false; state.overReason = null;
+    NET.pendingSnap = null; NET.replayRunning = false; NET.rematch = {1:false,2:false};
+    setStatusK('st_break', 1);
+    setBallInHand(true);
+    updateHUD();
+    drawTable();
+  }
+
+  setupBalls();
+  updateHUD();
+  setBallInHand(true);
+  drawTable();
+  renderCueRack();
+  bootShell();
+})();
+</script>
+</body>
+</html>
